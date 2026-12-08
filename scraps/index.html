@@ -587,6 +587,7 @@ async function importFiles(files) {
 }
 
 /* ================= OCR (Tesseract.js, 기기 내 처리) ================= */
+const OCR_VER = 3;   // 인식 방식이 바뀌면 올림 → 예전 결과를 자동으로 다시 읽음
 const TESS_SRC = window.SCRAPS_TESS_SRC || 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('모듈을 내려받지 못했습니다(인터넷 연결 확인)')); }; document.head.appendChild(s); }); }
 let wakeLock = null;
@@ -596,11 +597,59 @@ async function getWorker() {
   return S.ocr.worker;
 }
 async function resetWorker() { const w = S.ocr.worker; S.ocr.worker = null; try { if (w) await w.terminate(); } catch {} }
-// 흑백 변환 + 어두운 화면(다크모드)이면 반전 → 인식률 향상
+// 스크린샷 속 '사진' 영역 찾기.
+// 글자 줄: 배경이 아닌 픽셀이 대부분 한 가지 색(글자색·카드색). 사진 줄: 여러 색이 섞여 있음.
+// → 사진 줄이 이어진 구간을 찾고, 그 구간에서 세로로 꽉 찬 열 범위를 사진 사각형으로 지운다.
+function photoRects(g, w, h) {
+  // 페이지 배경색: 왼쪽·오른쪽 가장자리에서 가장 흔한 밝기
+  const hist = new Uint32Array(32);
+  for (let y = 0; y < h; y += 2) for (const x of [1, 2, w - 3, w - 2]) if (x >= 0 && x < w) hist[g[y * w + x] >> 3]++;
+  let bgBin = 0; for (let k = 1; k < 32; k++) if (hist[k] > hist[bgBin]) bgBin = k;
+  const bg = bgBin * 8 + 4, isFg = v => Math.abs(v - bg) > 20;
+  const photoRow = new Uint8Array(h), lv = new Uint32Array(16);
+  for (let y = 0; y < h; y++) {
+    lv.fill(0); let n = 0; const o = y * w;
+    for (let x = 0; x < w; x++) { const v = g[o + x]; if (isFg(v)) { lv[v >> 4]++; n++; } }
+    if (n < w * 0.3) continue;                      // 사진이 가로 30% 이상 차지해야
+    let top = 0, used = 0; for (let k = 0; k < 16; k++) { if (lv[k] > top) top = lv[k]; if (lv[k] > n * 0.04) used++; }
+    if (top / n < 0.5 && used >= 4) photoRow[y] = 1;  // 한 색이 절반도 안 되고 여러 밝기가 섞임
+  }
+  // 사진 줄 구간 묶기 (8줄 이하 틈은 이어 붙임)
+  const runs = []; let y0 = -1, last = -100;
+  for (let y = 0; y < h; y++) if (photoRow[y]) { if (y - last > 8) { if (y0 >= 0) runs.push([y0, last]); y0 = y; } last = y; }
+  if (y0 >= 0) runs.push([y0, last]);
+  const rects = [];
+  for (const [ry0, ry1] of runs) {
+    if (ry1 - ry0 < 60) continue;                    // 높이 60px 이상만
+    const rows = ry1 - ry0 + 1, col = new Uint32Array(w);
+    for (let y = ry0; y <= ry1; y++) { const o = y * w; for (let x = 0; x < w; x++) if (isFg(g[o + x])) col[x]++; }
+    // 위아래로 꽉 찬 열(60% 이상) 구간 = 사진의 가로 범위. 옆에 있는 글자 열은 듬성해서 제외됨
+    let x0 = -1, lastX = -100;
+    // 사진 위·아래 가장자리(단색에 가까운 부분)는 그 열 범위가 85% 이상 채워진 동안 위아래로 넓힌다
+    const filled = (y, a, c) => { let n = 0; const o = y * w; for (let x = a; x <= c; x++) if (isFg(g[o + x])) n++; return n >= (c - a + 1) * 0.85; };
+    const flush = () => {
+      if (x0 < 0 || lastX - x0 < 60) return;
+      let t = ry0, bt = ry1;
+      while (t > 0 && filled(t - 1, x0, lastX)) t--;
+      while (bt < h - 1 && filled(bt + 1, x0, lastX)) bt++;
+      rects.push([Math.max(0, x0 - 4), Math.max(0, t - 4), Math.min(w - 1, lastX + 4), Math.min(h - 1, bt + 4)]);
+    };
+    for (let x = 0; x < w; x++) if (col[x] >= rows * 0.6) { if (x - lastX > 12) { flush(); x0 = x; } lastX = x; }
+    flush();
+  }
+  // 사진이 화면 대부분(70% 이상)이면 카드뉴스·사진 자체일 수 있으니 지우지 않는다
+  const area = rects.reduce((t, [a, b, c, e]) => t + (c - a + 1) * (e - b + 1), 0);
+  return {rects: area > w * h * 0.7 ? [] : rects, bg};
+}
+// 흑백 변환 → 사진 영역 지우기 → 어두운 화면(다크모드)이면 반전
 function prepForOCR(x, w, h) {
-  const d = x.getImageData(0, 0, w, h), px = d.data; let sum = 0;
-  for (let i = 0; i < px.length; i += 4) { const g = px[i] * .299 + px[i+1] * .587 + px[i+2] * .114; px[i] = px[i+1] = px[i+2] = g; sum += g; }
-  if (sum / (px.length / 4) < 110) for (let i = 0; i < px.length; i += 4) px[i] = px[i+1] = px[i+2] = 255 - px[i];
+  const d = x.getImageData(0, 0, w, h), px = d.data, g = new Uint8Array(w * h);
+  for (let i = 0, j = 0; i < px.length; i += 4, j++) g[j] = px[i] * .299 + px[i+1] * .587 + px[i+2] * .114;
+  const {rects, bg} = photoRects(g, w, h);
+  for (const [a, b, c, e] of rects) for (let y = b; y <= e; y++) g.fill(bg, y * w + a, y * w + c + 1);   // 사진 → 배경색으로
+  let sum = 0; for (let j = 0; j < g.length; j++) sum += g[j];
+  const invert = sum / g.length < 110;
+  for (let j = 0, i = 0; j < g.length; j++, i += 4) px[i] = px[i+1] = px[i+2] = invert ? 255 - g[j] : g[j];
   x.putImageData(d, 0, 0);
 }
 // 사진 부분에서 나온 깨진 글자 줄은 버린다
@@ -660,7 +709,7 @@ async function runOCR() {
         catch (e1) { console.warn(e1); await resetWorker(); text = await ocrImage(b.img, 800); }   // 한 번 더: 작게, 새 엔진으로
       } catch (e) { console.warn(e); err = e.message || String(e); await resetWorker(); }
       if (text !== null) {
-        it.text = text; it.urls = extractLinks(text); it.ocr = 'done'; it.ocrErr = '';
+        it.text = text; it.urls = extractLinks(text); it.ocr = 'done'; it.ocrErr = ''; it.ocrVer = OCR_VER;
       } else { it.ocr = 'error'; it.ocrErr = err; }
       applyClassify(it); await saveItem(it); S.ocr.done++;
       if (S.ocr.done % 3 === 0) renderHome();
@@ -896,7 +945,7 @@ async function openDetail(id) {
   $('#d-cat').onchange = e => { it.cat = e.target.value; it.catManual = true; persist(); };
   $('#d-memo').onchange = e => { it.memo = e.target.value.trim(); persist(); };
   $('#d-copy').onclick = () => copyText($('#d-text').value);
-  $('#d-text').onchange = e => { it.text = e.target.value.trim(); it.urls = extractLinks(it.text); if (it.text && it.ocr !== 'pending') { it.ocr = 'done'; it.ocrErr = ''; } applyClassify(it); $('#d-cat').value = it.cat; persist(); };
+  $('#d-text').onchange = e => { it.text = e.target.value.trim(); it.textManual = true; it.urls = extractLinks(it.text); if (it.text && it.ocr !== 'pending') { it.ocr = 'done'; it.ocrErr = ''; } applyClassify(it); $('#d-cat').value = it.cat; persist(); };
   $$('[data-dstat]').forEach(b => b.onclick = async () => { it.status = b.dataset.dstat; it.snoozeUntil = 0; await persist(); closeSheet(); toast(`${st[it.status]}으로 옮김`); });
   const w = $('#d-wipe'); if (w) w.onclick = async () => { if (!confirm('앱에서 완전히 지울까요? (갤러리 원본은 그대로)')) return; await wipe([it]); closeSheet(); };
 }
@@ -1118,6 +1167,12 @@ document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.
   S.cats = Array.isArray(cats) && cats.length ? cats : DEFAULT_CATS.map(c => ({...c}));
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
   // 지난번 중단된 글자 인식 이어서
+  // 예전 버전으로 읽은 글자는 새 방식으로 한 번 다시 읽기 (직접 입력한 글자는 그대로)
+  if (settings.ocr) {
+    const old = S.items.filter(i => i.status !== 'trash' && !i.textManual && (i.ocr === 'done' || i.ocr === 'error') && (i.ocrVer || 1) < OCR_VER);
+    for (const it of old) { it.ocr = 'pending'; it.ocrErr = ''; await saveItem(it); }
+    if (old.length) setTimeout(() => toast(`개선된 글자 인식으로 기존 ${old.length}장을 다시 읽습니다`), 600);
+  }
   await verifyDups();
   renderAll();
   if (S.items.some(i => i.ocr === 'pending')) runOCR();

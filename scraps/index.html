@@ -124,10 +124,6 @@ header.top .sub{color:var(--muted);font-size:12.5px;}
 .sheet.on{transform:none;visibility:visible;}
 .sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px;}
 .sheet img.full{width:100%;border-radius:14px;display:block;background:var(--card-3);}
-.zoom{position:fixed;inset:0;z-index:60;background:#000;display:none;overflow:auto;}
-.zoom.on{display:block;}
-.zoom img{width:100%;display:block;}
-.zoom .x{position:fixed;top:calc(var(--safe-t) + 10px);right:12px;width:40px;height:40px;border-radius:50%;background:#000a;font-size:20px;}
 
 /* settings */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
@@ -156,6 +152,66 @@ body[data-view=triage] .toast{bottom:calc(var(--tab-h) + var(--safe-b) + 96px);}
 .toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto;}
 .toast button{color:var(--accent);font-weight:700;}
 .hidden{display:none !important;}
+/* ===== v2: 자동 분류·텍스트 정리·확대 ===== */
+.badge.good{background:#4fd1a122;color:var(--good);}
+.badge.mid{background:#f2b45c22;color:var(--warn);}
+.badge.low{background:#ff6b7f22;color:var(--bad);}
+.badge.ai{background:#a78bfa22;color:#c4b5fd;}
+.badge.manual{background:#4fd1a122;color:var(--good);}
+.seg button{font-size:12.5px;padding:0 2px;min-width:0;}
+.chips.sub{margin-top:6px;}
+.chip.sub{height:30px;font-size:12.5px;background:var(--bg-soft);}
+.chip.sub.on{background:var(--accent-soft);}
+.chip.tag{height:30px;font-size:12.5px;background:var(--bg-soft);color:#cfe0ff;}
+.chip.tag.on{background:#a78bfa2a;border-color:#a78bfa;color:#fff;}
+.chip.tiny{height:26px;font-size:12px;padding:0 9px;}
+.mini-seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;flex-shrink:0;}
+.mini-seg button{height:30px;padding:0 10px;border-radius:8px;font-size:12.5px;color:var(--muted);font-weight:600;}
+.mini-seg button.on{background:var(--card-3);color:var(--text);}
+.lib-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.lib-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.text-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px;cursor:pointer;}
+.text-card:active{border-color:var(--accent);}
+.tc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;}
+.tc-cat{font-weight:700;font-size:14px;}
+.tc-memo{font-size:14px;color:var(--text);margin-top:4px;}
+.tc-reason{font-size:12px;color:var(--muted);margin-top:4px;}
+.tc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.tc-tag{font-size:11.5px;padding:2px 7px;border-radius:7px;background:var(--card-3);color:var(--text-2);}
+.tc-text{font-size:13px;color:var(--text-2);background:var(--bg-soft);border-radius:10px;padding:8px 10px;margin-top:8px;white-space:pre-wrap;word-break:break-word;max-height:5.4em;overflow:hidden;position:relative;}
+.tc-text.expanded{max-height:none;overflow:auto;}
+.tc-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.tc-links a{display:block;font-size:12.5px;color:var(--accent);word-break:break-all;margin-top:3px;}
+.cands{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}
+.tri-more{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;}
+.tri-more summary{cursor:pointer;list-style:none;}
+.tri-more summary::-webkit-details-marker{display:none;}
+.tri-more[open] summary{margin-bottom:8px;}
+.field input[type=checkbox]{width:18px;height:18px;}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;}
+.stat{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;}
+.stat b{display:block;font-size:20px;line-height:1.15;}
+.stat span{font-size:11.5px;color:var(--muted);}
+.rc-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;}
+.rc-row:first-child{border-top:0;}
+.rc-row input{width:20px;height:20px;margin-top:2px;flex-shrink:0;}
+.rc-row.off{opacity:.45;}
+.rc-change{font-size:13px;line-height:1.45;}
+.rc-change .arr{color:var(--muted);margin:0 4px;}
+.tag-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.learned-item{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);}
+.learned-item:first-child{border-top:0;}
+/* 사진 확대(줌) 오버레이 */
+.zoom{position:fixed;inset:0;z-index:60;background:#000;display:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;}
+.zoom.on{display:block;}
+.zoom .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;}
+.zoom img{max-width:100vw;max-height:100dvh;width:auto;height:auto;display:block;transform-origin:center center;will-change:transform;-webkit-user-drag:none;}
+.zoom .x{position:fixed;top:calc(var(--safe-t) + 10px);right:12px;width:48px;height:48px;border-radius:50%;background:#ffffff26;color:#fff;font-size:22px;z-index:62;display:flex;align-items:center;justify-content:center;}
+.zoom .bar{position:fixed;left:0;right:0;bottom:calc(14px + var(--safe-b));display:flex;justify-content:center;align-items:center;gap:8px;z-index:62;padding:0 12px;flex-wrap:wrap;}
+.zoom .bar button{min-width:48px;height:46px;padding:0 14px;border-radius:14px;background:#ffffff26;color:#fff;font-weight:700;font-size:15px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.zoom .bar button:active{background:#ffffff45;}
+.zoom .pct{min-width:58px;height:46px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;background:#ffffff14;border-radius:14px;}
+.zoom .hint{position:fixed;top:calc(var(--safe-t) + 16px);left:14px;right:70px;z-index:62;color:#ffffffb3;font-size:12px;line-height:1.4;pointer-events:none;}
 </style>
 </head>
 <body>
@@ -199,6 +255,13 @@ body[data-view=triage] .toast{bottom:calc(var(--tab-h) + var(--safe-b) + 96px);}
     <div class="card hidden" id="cat-card">
       <h2>분류별 미정리 <span class="small muted">— 눌러서 그 묶음만 몰아서 정리</span></h2>
       <div class="chips" id="cat-chips"></div>
+    </div>
+
+    <div class="card hidden" id="review-card">
+      <div class="row between">
+        <div><h2 style="margin:0">⚠️ 분류 확인 필요</h2><div class="small muted" id="review-sub"></div></div>
+        <button class="btn sm primary" id="btn-review">확인하러 가기</button>
+      </div>
     </div>
 
     <div class="card hidden" id="gallery-card">
@@ -254,19 +317,28 @@ body[data-view=triage] .toast{bottom:calc(var(--tab-h) + var(--safe-b) + 96px);}
 
   <!-- LIBRARY -->
   <section class="view" id="v-lib">
-    <input class="search" id="l-search" type="search" placeholder="글자·메모로 검색 (예: SPF, 쿠폰, 맛집)">
+    <input class="search" id="l-search" type="search" placeholder="글자·메모·분류·세부·태그·이유로 검색 (예: SPF, 쿠폰, 맛집)">
     <div class="seg" id="l-seg">
       <button data-s="kept" class="on">보관</button>
       <button data-s="inbox">미정리</button>
+      <button data-s="review">확인 필요</button>
       <button data-s="done">실행완료</button>
       <button data-s="trash">삭제함</button>
     </div>
     <div class="chips scroll" id="l-cats"></div>
-    <div class="row between small muted" style="margin-top:8px">
-      <span id="l-count"></span>
-      <button class="btn sm ghost" id="btn-export-md">텍스트로 내보내기</button>
+    <div class="chips scroll sub hidden" id="l-subs"></div>
+    <div class="chips scroll hidden" id="l-tags" style="margin-top:6px"></div>
+    <div class="lib-bar">
+      <span class="small muted" id="l-count"></span>
+      <div class="mini-seg" id="l-mode"><button data-m="grid" class="on">사진</button><button data-m="text">텍스트 정리</button></div>
     </div>
+    <div class="lib-actions">
+      <button class="btn sm primary" id="btn-copy-results">결과 텍스트 복사</button>
+      <button class="btn sm" id="btn-export-md">Markdown 내보내기</button>
+    </div>
+    <div class="small muted" id="l-copy-note" style="margin-top:6px"></div>
     <div class="grid" id="l-grid"></div>
+    <div id="l-text" class="hidden" style="margin-top:10px"></div>
   </section>
 
   <!-- SETTINGS -->
@@ -290,9 +362,28 @@ body[data-view=triage] .toast{bottom:calc(var(--tab-h) + var(--safe-b) + 96px);}
 
     <div class="card">
       <div class="row between" style="margin-bottom:6px"><h2 style="margin:0">분류 규칙</h2><button class="btn sm" id="btn-add-cat">＋ 분류 추가</button></div>
-      <div class="small muted" style="margin-bottom:8px">인식된 글자에 키워드가 많이 나오는 분류로 자동 배정됩니다. 쉼표로 구분하세요.</div>
+      <div class="small muted" style="margin-bottom:8px">‘나중에 무엇을 하려고 다시 찾을 내용인가’를 기준으로 글자·메모의 키워드로 분류합니다. 앱 이름은 동점일 때만 약하게 참고합니다. 쉼표로 구분하세요.</div>
       <div id="s-cats"></div>
-      <button class="btn block" id="btn-reclass" style="margin-top:8px">규칙으로 다시 분류 (직접 고른 것은 유지)</button>
+      <button class="btn block" id="btn-reclass" style="margin-top:8px">규칙으로 다시 분류 (미리보기 후 적용)</button>
+      <div class="small muted" style="margin-top:6px">바꾸기 전에 바뀔 항목을 미리 보여주고, 백업을 먼저 받을 수 있습니다. 직접 고른 항목은 건드리지 않습니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:6px"><h2 style="margin:0">학습한 수정 규칙</h2><button class="btn sm" id="btn-learned-clear">모두 지우기</button></div>
+      <div class="small muted" id="s-learned-count" style="margin-bottom:6px"></div>
+      <div id="s-learned"></div>
+    </div>
+
+    <div class="card">
+      <h2>AI 보조 분류 (선택)</h2>
+      <div class="small muted" style="margin-bottom:10px">규칙으로 애매한 항목(보통·낮음)만 글자만 보내 AI가 한 번 더 판단합니다. 기본은 꺼짐 — 켜지 않으면 외부 호출 0회. 사진은 절대 보내지 않습니다. API 키는 이 기기 브라우저(localStorage)에만 저장되고 백업에 포함되지 않습니다.</div>
+      <label class="row small" style="gap:8px;margin-bottom:10px"><input type="checkbox" id="s-ai-on" style="width:18px;height:18px"> AI 보조 분류 사용</label>
+      <div class="field"><label>제공자</label><select id="s-ai-provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI 호환 (OpenAI·기타)</option></select></div>
+      <div class="field"><label>API 키</label><input id="s-ai-key" type="password" autocomplete="off" placeholder="API 키 (이 기기에만 저장)"></div>
+      <div class="field"><label>모델</label><input id="s-ai-model" placeholder="gemini-2.0-flash"></div>
+      <div class="field" id="s-ai-endpoint-f"><label>엔드포인트 (OpenAI 호환)</label><input id="s-ai-endpoint" placeholder="https://api.openai.com/v1/chat/completions"></div>
+      <div class="row wrap" style="gap:8px"><button class="btn sm primary" id="btn-ai-save">저장</button><button class="btn sm" id="btn-ai-test">연결 테스트</button></div>
+      <div class="small muted" id="s-ai-stats" style="margin-top:10px"></div>
     </div>
 
     <div class="card">
@@ -305,7 +396,7 @@ body[data-view=triage] .toast{bottom:calc(var(--tab-h) + var(--safe-b) + 96px);}
         <button class="btn sm danger" id="btn-reset">전체 초기화</button>
       </div>
       <input type="file" id="restore-in" accept="application/json,.json" class="hidden">
-      <div class="small muted" style="margin-top:10px">사진·텍스트는 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 함께 사라지므로, 보관한 사진의 원본을 갤러리에서 지우기 전에 백업을 받아 두세요.</div>
+      <div class="small muted" style="margin-top:10px">사진·텍스트는 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 함께 사라지므로, 보관한 사진의 원본을 갤러리에서 지우기 전에 백업을 받아 두세요.<br>백업(v2)에는 세부 분류·태그·확신도·분류 이유·후보와 학습한 수정 규칙, AI 설정(API 키 제외)이 함께 들어갑니다. 예전(v1) 백업 파일도 그대로 복원됩니다.</div>
     </div>
   </section>
 </div>
@@ -319,33 +410,964 @@ body[data-view=triage] .toast{bottom:calc(var(--tab-h) + var(--safe-b) + 96px);}
 
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheet-body"></div></div>
-<div class="zoom" id="zoom"><button class="x" id="zoom-x">✕</button><img id="zoom-img" alt=""></div>
+<div class="zoom" id="zoom">
+  <div class="stage" id="zoom-stage"><img id="zoom-img" alt="" draggable="false"></div>
+  <div class="hint" id="zoom-hint">두 손가락으로 확대 · 두 번 탭하면 2.5배 · 뒤로 가기로 닫기</div>
+  <button class="x" id="zoom-x" aria-label="닫기">✕</button>
+  <div class="bar">
+    <button id="zoom-out" aria-label="축소">−</button>
+    <div class="pct" id="zoom-pct">100%</div>
+    <button id="zoom-in" aria-label="확대">＋</button>
+    <button id="zoom-fit">맞춤</button>
+    <button id="zoom-close">닫기</button>
+  </div>
+</div>
 <div class="toast" id="toast"><span id="toast-msg"></span><button id="toast-btn" class="hidden"></button></div>
 
 <script>
 'use strict';
-/* ================= 기본 분류 규칙 ================= */
+// ===== CLASSIFY ENGINE v2 START =====
+// 분류 엔진(순수 함수): 브라우저 UI·IndexedDB와 분리해 Node 테스트에서 이 블록만 그대로 추출해 검증한다.
+const CONF_HIGH = '높음', CONF_MID = '보통', CONF_LOW = '낮음';
+const CONF_LEVELS = [CONF_HIGH, CONF_MID, CONF_LOW];
+const REVIEW_TAG = '분류검토';
+const WORK_CAT_IDS = ['rnd', 'reg', 'biz'];
+const CATS_VERSION = 2;
+const EST_TOKENS_PER_CALL = 420;
+
+const UNCAT = {id: 'etc', name: '기타', emoji: '📎', color: '#64748b', kw: '', subs: []};
+
+/* 사용자 분류표(그대로 유지) — id는 예전과 100% 동일, 표시 이름만 정리 */
 const DEFAULT_CATS = [
-  {id:'rnd', name:'R&D·선케어', emoji:'🧪', color:'#6ea8ff', kw:'자외선,선크림,썬크림,선케어,선스크린,spf,pa++,uva,uvb,broad spectrum,sunscreen,처방,제형,원료,유화,점도,안정도,안정성,inci,성분,기능성,임상,유기자차,무기자차,징크옥사이드,티타늄디옥사이드,zinc oxide,titanium dioxide,tinosorb,bemotrizinol,uvinul,octocrylene,homosalate,avobenzone,에멀전,emulsion,formulation,cosmetic,화장품,보습,세라마이드,나이아신아마이드,레티놀,펩타이드,ph,백탁,발림성,필름'},
-  {id:'reg', name:'규제·법령', emoji:'📜', color:'#a78bfa', kw:'식약처,mfds,fda,규제,고시,법령,개정,시행,허가,심사,표시기준,regulation,annex,sccs,monograph,otc,iso 24444,iso 24443,iso,cpnp,nmpa,가이드라인,guideline,컴플라이언스'},
-  {id:'biz', name:'비즈니스·시장', emoji:'📈', color:'#4fd1a1', kw:'매출,시장,점유율,odm,oem,브랜드,마케팅,전략,영업,고객사,수출,트렌드,인사이트,market,brand,marketing,strategy,revenue,growth,올리브영,세포라,sephora,amazon,아마존,틱톡샵,tiktok,런칭,론칭,컨설팅,경쟁사,ceo,리더'},
-  {id:'learn', name:'영어·외국어', emoji:'🔤', color:'#f472b6', kw:'영어,english,표현,단어,vocabulary,idiom,grammar,문법,회화,발음,native,meaning,뜻,예문,phrase,expression,일본어,중국어,토익,toeic,opic,오픽,ielts'},
-  {id:'growth', name:'자기계발·명상', emoji:'🧘', color:'#facc15', kw:'명상,습관,마인드,독서,책,성장,루틴,동기부여,meditation,mindset,habit,리더십,논리,글쓰기,생산성,집중,몰입,감사,자존감,커뮤니케이션,말하기,질문,사고'},
-  {id:'money', name:'재테크·금융', emoji:'💰', color:'#34d399', kw:'주식,etf,금리,환율,부동산,연금,배당,코스피,나스닥,s&p,적금,예금,청약,세금,연말정산,irp,isa,수익률,포트폴리오,비트코인,대출'},
-  {id:'shop', name:'쇼핑', emoji:'🛍️', color:'#fb923c', kw:'구매,할인,쿠폰,배송,장바구니,무료배송,최저가,품절,리뷰,별점,결제,주문,특가,세일,적립,구매하기,옵션,상품,쿠팡,무신사,11번가,지마켓,sale,%off'},
-  {id:'place', name:'맛집·여행·장소', emoji:'📍', color:'#f87171', kw:'맛집,카페,메뉴,영업시간,주소,위치,예약,호텔,여행,항공,숙소,지도,도보,출구,브레이크타임,라스트오더,웨이팅,관광,투어,리조트,펜션'},
-  {id:'food', name:'레시피·요리', emoji:'🍳', color:'#fbbf24', kw:'레시피,재료,큰술,작은술,분량,조리,볶아,끓여,오븐,에어프라이어,양념,간장,설탕,다진마늘,밀키트,recipe'},
-  {id:'health', name:'건강·운동', emoji:'💪', color:'#22d3ee', kw:'운동,스트레칭,다이어트,칼로리,단백질,수면,근육,요가,러닝,헬스,혈압,영양제,비타민,자세,통증,필라테스,걷기'},
-  {id:'life', name:'일정·생활정보', emoji:'🗓️', color:'#94a3b8', kw:'일정,티켓,탑승,좌석,입장,주차,예약번호,신청,마감,접수,qr,바코드,인증번호,계좌,송금,영수증,공지,안내'},
+  {id: 'rnd', name: 'R&D·선케어', emoji: '🧪', color: '#6ea8ff',
+    kw: '자외선,선크림,썬크림,선케어,선스크린,선스틱,선쿠션,선세럼,선스프레이,자외선차단제,자외선 차단,자외선 차단제,sunscreen,sunblock,sun cream,sun stick,spf,pa++,pa+++,pa++++,uva,uvb,broad spectrum,처방,제형,원료,유화,에멀전,emulsion,점도,안정도,안정성,inci,성분,기능성,임상,유기자차,무기자차,징크옥사이드,티타늄디옥사이드,zinc oxide,titanium dioxide,tinosorb,bemotrizinol,uvinul,octocrylene,homosalate,avobenzone,formulation,cosmetic,화장품,보습,세라마이드,나이아신아마이드,레티놀,펩타이드,ph,백탁,발림성,필름,내수성,지속력,흡수,도포,잔백,밀착,제조,제조공정,시험법,시험 방법,측정,평가,재현성,편차,in vitro,in vivo,iso 24444,iso 24443,iso 24442,프로토콜,protocol,논문,특허,초록,abstract,효능,효능평가,원료사,기술',
+    subs: [
+      {name: '자외선필터', kw: '자외선필터,자외선 필터,uv filter,uv필터,유기자차,무기자차,징크옥사이드,티타늄디옥사이드,zinc oxide,titanium dioxide,tinosorb,bemotrizinol,uvinul,octocrylene,homosalate,avobenzone,메톡시신나메이트,옥토크릴렌,필터 조합,자외선 차단 성분,자외선차단성분,선필터,썬필터,filter'},
+      {name: '제형', kw: '제형,처방,유화,에멀전,emulsion,점도,안정도,안정성,ph,백탁,발림성,필름,내수성,지속력,흡수,도포,잔백,밀착,촉촉,산뜻,가벼움,워터프루프,제형 개발,제조,제조공정,처방 검토,텍스처,사용감'},
+      {name: '효능평가', kw: '효능,효능평가,효능 평가,임상,인체적용시험,in vitro,in vivo,iso 24444,iso 24443,iso 24442,spf 측정,spf 시험,pa 측정,시험,측정,평가,결과,재현성,편차,프로토콜,protocol,피부 자극,자극 시험,저자극,시험 방법,시험법'},
+      {name: '원료', kw: '원료,원료사,inci,성분표,전성분,활성 성분,복합 원료,추출물,보습제,세라마이드,나이아신아마이드,레티놀,펩타이드,히알루론산,판테놀,비타민,항산화제,보존제,계면활성제,에센스'},
+      {name: '논문·특허', kw: '논문,특허,초록,abstract,doi,pubmed,sci,출원,등록특허,청구항,학술,저널,journal,study,research,연구,학회,포스터'},
+    ]},
+  {id: 'reg', name: '규제·법령', emoji: '📜', color: '#a78bfa',
+    kw: '식약처,mfds,fda,규제,고시,법령,개정,시행,허가,심사,표시기준,표시 기준,표시·광고,표시 광고,regulation,annex,sccs,monograph,otc,cpnp,nmpa,가이드라인,guideline,컴플라이언스,법률,법안,조항,시행령,시행규칙,성분 기준,사용한도,배합한도,금지 성분,기능성화장품,보고,품목허가,수입신고,라벨,label,restricted,자외선차단제 허가,자외선차단제 표시,spf 표시,pa 표시,심의',
+    subs: [
+      {name: '한국', kw: '한국,식약처,mfds,고시,기능성화장품,품목허가,수입신고,화장품법,보고,표시기준,표시 기준,시행규칙,시행령,국내,대한민국,korea,보고서 제출'},
+      {name: '미국', kw: '미국,fda,usa,u.s.,monograph,cfsan,otc,주별,캘리포니아,mocra,pfas,california'},
+      {name: '유럽', kw: '유럽,eu,ec,cpnp,sccs,annex,reach,cosmos,ecocert,eu regulation,europe,영국,uk,brexit'},
+      {name: '중국', kw: '중국,nmpa,csar,위생,화장품 감독,중국어,china,gb standard'},
+      {name: '기타국가', kw: '일본,pmda,jcia,태국,인도,인도네시아,bpom,호주,캐나다,브라질,anvisa,아세안,asean,대만,중동,saso,gcc,멕시코,터키'},
+    ]},
+  {id: 'biz', name: '비즈니스·시장', emoji: '📈', color: '#4fd1a1',
+    kw: '매출,시장,시장규모,시장 규모,점유율,odm,oem,브랜드,마케팅,전략,영업,고객사,수출,트렌드,인사이트,market,brand,marketing,strategy,revenue,growth,올리브영,세포라,sephora,amazon,아마존,틱톡샵,tiktok,런칭,론칭,컨설팅,경쟁사,ceo,리더,캠페인,광고,인플루언서,판매량,성장률,유통,수주,계약,협상,미팅,회의,보고서,발표,제안서,바이어,전시회,코스모프로프,인터참약,박람회,전망,동향,리서치,리포트,시장 조사,수익',
+    subs: [
+      {name: '시장동향', kw: '시장,트렌드,동향,전망,성장률,점유율,시장규모,시장 규모,리서치,인사이트,market,trend,forecast,리포트,보고서,조사'},
+      {name: '브랜드·제품', kw: '브랜드,제품,신제품,런칭,론칭,출시,리뉴얼,패키지,컨셉,라인업,경쟁사,제품 비교,brand,제품력,시리즈'},
+      {name: '고객·영업', kw: '고객,고객사,영업,바이어,수주,계약,견적,제안서,미팅,전시회,코스모프로프,인터참약,박람회,b2b,oem,odm,납기,수출,거래처'},
+      {name: '마케팅', kw: '마케팅,캠페인,광고,인플루언서,틱톡,인스타,콘텐츠,바이럴,sns,프로모션,체험단,브랜딩,포지셔닝,키워드,검색광고'},
+    ]},
+  {id: 'learn', name: '영어·외국어', emoji: '🔤', color: '#f472b6',
+    kw: '표현,영어 표현,영어표현,오늘의 표현,비즈니스 영어,일상 영어,영어 공부,영어공부,영어회화,영어 회화,회화,문법,단어,어휘,발음,스피킹,영작,번역,예문,idiom,phrase,expression,vocabulary,grammar,pronunciation,speaking,toeic,opic,오픽,ielts,일본어,일본어 표현,중국어,중국어 표현,학습법,공부법,스터디,쉐도잉,shadowing,따라 말하기,영어 문장,영어 단어,뜻과 예문',
+    subs: [
+      {name: '업무표현', kw: '업무,비즈니스,회의,이메일,메일,발표,보고,협상,계약,면접,전화,영어 이메일,business,meeting,email,presentation,report,negotiation,deadline,일정 조율,사내'},
+      {name: '일상표현', kw: '일상,여행,카페,주문,인사,대화,자기소개,쇼핑,날씨,취미,daily,travel,casual,small talk,일상 회화,친구'},
+      {name: '학습법', kw: '학습법,공부법,연습,스터디,루틴,쉐도잉,shadowing,따라 말하기,화상영어,단어 암기,복습,연습법,how to study,study tips,영어 습관,학습 순서'},
+    ]},
+  {id: 'growth', name: '자기계발·명상', emoji: '🧘', color: '#facc15',
+    kw: '명상,습관,마인드,마인드셋,성장,루틴,동기부여,meditation,mindset,habit,리더십,논리,글쓰기,생산성,집중,몰입,감사,자존감,커뮤니케이션,말하기,질문,사고,자기계발,자기 계발,시간관리,시간 관리,목표,계획,회고,저널링,일기,마음챙김,호흡,스트레스,EQ,공감,경청,피드백,팀워크,의사결정,집중력',
+    subs: [
+      {name: '책', kw: '독서,독서법,책 요약,책 추천,완독,서평,읽는 중,읽은 책,읽을 책,책 리뷰,북 리뷰,book review,독서 습관,북노트,발췌,밑줄'},
+      {name: '습관·생산성', kw: '습관,루틴,생산성,시간관리,시간 관리,집중,몰입,목표,계획,회고,체크리스트,할 일,우선순위,미라클모닝,아침 루틴,habit,productivity,스케줄,캘린더'},
+      {name: '마음관리', kw: '명상,마음챙김,호흡,스트레스,감사,자존감,불안,마음,감정,저널링,일기,meditation,mindfulness,휴식,번아웃'},
+      {name: '커뮤니케이션', kw: '커뮤니케이션,말하기,질문,경청,공감,피드백,리더십,설득,대화,발표,스피치,communication,팀워크,협업'},
+    ]},
+  {id: 'money', name: '재테크', emoji: '💰', color: '#34d399',
+    kw: '주식,주식투자,etf,금리,환율,부동산,연금,배당,코스피,코스닥,나스닥,s&p,적금,예금,청약,세금,연말정산,irp,isa,수익률,포트폴리오,비트코인,대출,투자,재테크,펀드,채권,원금,복리,배당금,시가총액,영업이익,실적,차트,매수,매도,분할매수,리밸런싱,절약,가계부,카드,포인트,환전,달러,엔화,청약통장,전세,월세,집값,분양,입주,잔금,취득세,양도세,재산세,건강보험료,공과금,통신비',
+    subs: [
+      {name: '투자', kw: '주식,투자,etf,펀드,채권,배당,코스피,코스닥,나스닥,s&p,차트,매수,매도,비트코인,코인,포트폴리오,수익률,환율,금리,달러,리밸런싱,시가총액,실적,배당금,공모주,청약 증거금'},
+      {name: '부동산', kw: '부동산,청약,분양,입주,전세,월세,집값,아파트,매매,잔금,등기,대출,재건축,청약통장,시세,호가,입주권'},
+      {name: '세금·절약', kw: '세금,연말정산,절약,가계부,카드,포인트,환전,취득세,양도세,재산세,공과금,통신비,요금제,할부,납부,환급,과세,소득공제,세액공제,보험료,연금저축'},
+    ]},
+  {id: 'shop', name: '쇼핑', emoji: '🛍️', color: '#fb923c',
+    kw: '구매,구입,할인,쿠폰,배송,무료배송,장바구니,최저가,품절,리뷰,별점,결제,주문,특가,세일,적립,구매하기,옵션,상품,쿠팡,무신사,11번가,지마켓,sale,%off,핫딜,기획전,할인코드,프로모션 코드,가격,판매가,정가,상품명,사이즈,재고,택배,교환,반품,무료 교환,카드 할인,네고,공동구매,역직구,사은품',
+    subs: [
+      {name: '패션·뷰티', kw: '패션,옷,의류,셔츠,바지,신발,가방,코트,자켓,티셔츠,니트,원피스,액세서리,화장품,스킨케어,세럼,크림,립,쿠션,파운데이션,향수,뷰티,무신사,29cm,유니클로,자라,패딩,슈즈,안경'},
+      {name: '가전·생활', kw: '가전,노트북,모니터,키보드,마우스,휴대폰,케이스,충전기,이어폰,헤드폰,태블릿,스피커,청소기,공기청정기,가습기,주방,생활용품,세제,수납,가구,침구,조명,문구,펜,노트,다이어리,건전지,케이블'},
+      {name: '식품', kw: '식품,간식,커피,원두,차,음료,과일,채소,고기,정육,해산물,건강식품,영양제,생수,쌀,라면,과자,빵,디저트,밀키트,쿠팡프레시,컬리,견과,유제품'},
+    ]},
+  {id: 'place', name: '맛집·여행', emoji: '📍', color: '#f87171',
+    kw: '맛집,카페,식당,메뉴,영업시간,브레이크타임,라스트오더,웨이팅,주소,위치,예약,호텔,여행,항공,숙소,지도,도보,출구,관광,투어,리조트,펜션,게스트하우스,체크인,체크아웃,비행기,항공권,기차,KTX,렌터카,주차,평점,리뷰,별점,브런치,베이커리,디저트,파스타,초밥,고기집,이자카야,포차,술집,맛있는,추천 코스,코스 요리,전시,축제,데이트,나들이,당일치기,1박2일,여행 코스',
+    subs: [
+      {name: '맛집·카페', kw: '맛집,카페,식당,메뉴,영업시간,브레이크타임,라스트오더,웨이팅,주소,예약,평점,리뷰,별점,브런치,베이커리,디저트,파스타,초밥,고기집,이자카야,포차,술집,도보,출구,주차,위치,룸,단체석'},
+      {name: '국내여행', kw: '국내여행,국내,서울,부산,제주,강릉,속초,경주,여수,전주,가평,양양,춘천,통영,거제,숙소,펜션,호텔,리조트,글램핑,캠핑,KTX,기차,당일치기,1박2일,코스,나들이,드라이브,바다,계곡,전시,축제,데이트'},
+      {name: '해외여행', kw: '해외여행,해외,일본,오사카,도쿄,교토,후쿠오카,삿포로,중국,상하이,베트남,다낭,하노이,태국,방콕,치앙마이,필리핀,세부,발리,싱가포르,프랑스,파리,영국,런던,미국,뉴욕,하와이,괌,사이판,유럽,항공,항공권,비행기,공항,환전,여권,비자,투어,현지'},
+    ]},
+  {id: 'food', name: '레시피', emoji: '🍳', color: '#fbbf24',
+    kw: '레시피,재료,큰술,작은술,분량,조리,볶아,볶기,끓여,끓이기,오븐,에어프라이어,양념,간장,설탕,다진마늘,밀키트,recipe,만드는 법,만드는법,조리법,계량,반죽,굽기,삶기,찜,무침,드레싱,소스,식사,요리,저녁 메뉴,도시락,간식,음료,스무디,라떼,에이드,베이킹,빵 만들기,쿠키',
+    subs: [
+      {name: '식사', kw: '레시피,재료,큰술,작은술,분량,조리,볶아,볶기,끓여,끓이기,오븐,에어프라이어,양념,간장,설탕,다진마늘,만드는 법,만드는법,조리법,계량,반죽,굽기,삶기,찜,무침,드레싱,소스,식사,요리,파스타,찌개,국,밥,볶음,저녁,점심,도시락,메인 요리,반찬'},
+      {name: '간식·음료', kw: '간식,음료,스무디,라떼,에이드,디저트,베이킹,빵,쿠키,케이크,마카롱,커피,차,칵테일,와인,요거트,아이스크림,젤리,푸딩'},
+    ]},
+  {id: 'health', name: '건강', emoji: '💪', color: '#22d3ee',
+    kw: '운동,스트레칭,다이어트,칼로리,단백질,수면,근육,요가,러닝,헬스,혈압,영양제,비타민,자세,통증,필라테스,걷기,유산소,무산소,웨이트,크로스핏,수영,등산,자전거,체중,체지방,식단,탄수화물,지방,나트륨,식이섬유,혈당,콜레스테롤,면역,피부과,두통,거북목,허리,무릎,어깨,건강,건강검진,영양,영양성분,수분,물 마시기,영양 정보',
+    subs: [
+      {name: '운동', kw: '운동,스트레칭,근육,요가,러닝,헬스,필라테스,걷기,유산소,무산소,웨이트,크로스핏,수영,등산,자전거,폼롤러,맨몸운동,자세,거북목,허리,무릎,어깨,통증,러닝머신,데드리프트,스쿼트'},
+      {name: '영양', kw: '칼로리,단백질,영양제,비타민,영양,영양성분,식단,다이어트,탄수화물,지방,나트륨,식이섬유,혈당,콜레스테롤,수분,물 마시기,간헐적 단식,저탄고지,유청,보충제,영양 정보'},
+      {name: '질환·관리', kw: '혈압,수면,면역,피부과,두통,건강검진,질환,증상,치료,약,처방약,병원,진료,검사,알레르기,아토피,여드름,민감성,건조,가려움,염증,감기,코골이,수면 무호흡,영양제 복용'},
+    ]},
+  {id: 'life', name: '생활정보', emoji: '🗓️', color: '#94a3b8',
+    kw: '일정,티켓,탑승,좌석,입장,주차,예약번호,신청,마감,접수,qr,바코드,인증번호,계좌,송금,영수증,공지,안내,행정,제도,정부,정부24,민원,서류,발급,증명서,환급,지원금,보조금,신청 방법,마감일,기한,일정표,캘린더,할 일,알림,설정,업데이트,ai,인공지능,챗gpt,chatgpt,claude,제미나이,gemini,프롬프트,자동화,앱,어플,스마트폰,갤럭시,안드로이드,아이폰,ios,윈도우,맥,크롬,와이파이,인터넷,요금제,생활,살림,청소,세탁,집안일,수납,공과금,노션,notion,엑셀,구글 시트',
+    subs: [
+      {name: '살림', kw: '살림,청소,세탁,집안일,수납,정리,장보기,요리도구,주방,욕실,냉장고,빨래,수선,인테리어,가드닝,반려동물,식물,분리수거,수리'},
+      {name: '행정·제도', kw: '행정,제도,정부,정부24,민원,서류,발급,증명서,영수증,환급,지원금,보조금,신청,접수,마감,기한,보험,국민연금,건강보험,등본,초본,전입신고,주민센터,공공,정책,법개정,예약번호,티켓,탑승,좌석,입장'},
+      {name: '디지털·AI', kw: 'ai,인공지능,챗gpt,chatgpt,claude,제미나이,gemini,프롬프트,자동화,앱,어플,스마트폰,갤럭시,안드로이드,아이폰,ios,윈도우,맥,크롬,와이파이,인터넷,업데이트,설정,기능,사용법,단축키,데이터,백업,클라우드,노션,notion,엑셀,구글 시트,qr,바코드,인증번호'},
+    ]},
 ];
-const UNCAT = {id:'etc', name:'미분류', emoji:'📎', color:'#64748b', kw:''};
-// 파일 이름에 들어있는 앱 이름(삼성 등) → 분류 힌트
-const APP_HINT = {
-  coupang:'shop', musinsa:'shop', '11st':'shop', gmarket:'shop', ssg:'shop', aliexpress:'shop', temu:'shop', kurly:'shop', zigzag:'shop', '29cm':'shop', oliveyoung:'shop',
-  navermap:'place', kakaomap:'place', 'google maps':'place', maps:'place', catchtable:'place', yanolja:'place', airbnb:'place', booking:'place', agoda:'place', tmap:'place',
-  toss:'money', upbit:'money', kiwoom:'money', 'mirae asset':'money', namuh:'money', bank:'money', kbstar:'money',
-  duolingo:'learn', papago:'learn', speak:'learn', linkedin:'biz', notion:'biz',
+
+/* v1 표시 이름·기본 키워드 (마이그레이션 전용: 사용자가 손대지 않았을 때만 새 기본값으로 올린다) */
+const LEGACY_CAT_NAMES = {money: '재테크·금융', place: '맛집·여행·장소', food: '레시피·요리', health: '건강·운동', life: '일정·생활정보', etc: '미분류'};
+const LEGACY_DEFAULT_KW = {
+  rnd: '자외선,선크림,썬크림,선케어,선스크린,spf,pa++,uva,uvb,broad spectrum,sunscreen,처방,제형,원료,유화,점도,안정도,안정성,inci,성분,기능성,임상,유기자차,무기자차,징크옥사이드,티타늄디옥사이드,zinc oxide,titanium dioxide,tinosorb,bemotrizinol,uvinul,octocrylene,homosalate,avobenzone,에멀전,emulsion,formulation,cosmetic,화장품,보습,세라마이드,나이아신아마이드,레티놀,펩타이드,ph,백탁,발림성,필름',
+  reg: '식약처,mfds,fda,규제,고시,법령,개정,시행,허가,심사,표시기준,regulation,annex,sccs,monograph,otc,iso 24444,iso 24443,iso,cpnp,nmpa,가이드라인,guideline,컴플라이언스',
+  biz: '매출,시장,점유율,odm,oem,브랜드,마케팅,전략,영업,고객사,수출,트렌드,인사이트,market,brand,marketing,strategy,revenue,growth,올리브영,세포라,sephora,amazon,아마존,틱톡샵,tiktok,런칭,론칭,컨설팅,경쟁사,ceo,리더',
+  learn: '영어,english,표현,단어,vocabulary,idiom,grammar,문법,회화,발음,native,meaning,뜻,예문,phrase,expression,일본어,중국어,토익,toeic,opic,오픽,ielts',
+  growth: '명상,습관,마인드,독서,책,성장,루틴,동기부여,meditation,mindset,habit,리더십,논리,글쓰기,생산성,집중,몰입,감사,자존감,커뮤니케이션,말하기,질문,사고',
+  money: '주식,etf,금리,환율,부동산,연금,배당,코스피,나스닥,s&p,적금,예금,청약,세금,연말정산,irp,isa,수익률,포트폴리오,비트코인,대출',
+  shop: '구매,할인,쿠폰,배송,장바구니,무료배송,최저가,품절,리뷰,별점,결제,주문,특가,세일,적립,구매하기,옵션,상품,쿠팡,무신사,11번가,지마켓,sale,%off',
+  place: '맛집,카페,메뉴,영업시간,주소,위치,예약,호텔,여행,항공,숙소,지도,도보,출구,브레이크타임,라스트오더,웨이팅,관광,투어,리조트,펜션',
+  food: '레시피,재료,큰술,작은술,분량,조리,볶아,끓여,오븐,에어프라이어,양념,간장,설탕,다진마늘,밀키트,recipe',
+  health: '운동,스트레칭,다이어트,칼로리,단백질,수면,근육,요가,러닝,헬스,혈압,영양제,비타민,자세,통증,필라테스,걷기',
+  life: '일정,티켓,탑승,좌석,입장,주차,예약번호,신청,마감,접수,qr,바코드,인증번호,계좌,송금,영수증,공지,안내',
 };
+
+// 파일 이름에 들어있는 앱 이름(삼성 등) → 아주 약한 보조 힌트(내용 키워드가 있을 때는 동점일 때만 사용)
+const APP_HINT = {
+  coupang: 'shop', musinsa: 'shop', '11st': 'shop', gmarket: 'shop', ssg: 'shop', aliexpress: 'shop', temu: 'shop', kurly: 'shop', zigzag: 'shop', '29cm': 'shop', oliveyoung: 'shop',
+  navermap: 'place', kakaomap: 'place', 'google maps': 'place', maps: 'place', catchtable: 'place', yanolja: 'place', airbnb: 'place', booking: 'place', agoda: 'place', tmap: 'place',
+  toss: 'money', upbit: 'money', kiwoom: 'money', 'mirae asset': 'money', namuh: 'money', bank: 'money', kbstar: 'money',
+  duolingo: 'learn', papago: 'learn', speak: 'learn', linkedin: 'biz', notion: 'biz',
+};
+
+/* ---- 규칙 판별용 신호 목록(내용 기준) ---- */
+const SKINCARE_CTX = ['선크림', '썬크림', '선스틱', '선쿠션', '선세럼', '선스프레이', '자외선차단제', '자외선 차단제', '선케어', '선스크린', 'sunscreen', 'sunblock', 'sun cream', 'sun stick'];
+const RND_TECH = ['성분', '제형', '처방', '자외선필터', '자외선 필터', '유기자차', '무기자차', '징크옥사이드', '티타늄디옥사이드', 'zinc oxide', 'titanium dioxide', 'tinosorb', 'uvinul', 'bemotrizinol', '옥토크릴렌', 'octocrylene', '호모살레이트', 'homosalate', '아보벤존', 'avobenzone', '에멀전', '유화', '점도', '안정성', '안정도', '효능', '임상', '필름', '백탁', '발림성', '함량', '원료', 'inci', '내수성', '지속력', '도포', '잔백', '밀착', '시험 방법', '시험법', '측정', '재현성', '편차', 'in vitro', 'in vivo', 'iso 24444', 'iso 24443', '프로토콜', '효능평가', '효능 평가', '제조', '제조공정'];
+const BIZ_MARKET = ['매출', '판매량', '점유율', '트렌드', '시장규모', '시장 규모', '성장률', '출시', '런칭', '론칭', '브랜드 순위', '경쟁사', '고객사', '수출', 'odm', 'oem', '유통', '수주', '마케팅', '캠페인', '인플루언서', '광고', '시장', '전망', '동향', '인사이트'];
+const SHOP_BUY = ['구매', '구입', '할인', '쿠폰', '최저가', '배송', '무료배송', '품절', '결제', '주문', '특가', '세일', '옵션', '장바구니', '핫딜', '적립', '기획전', '판매가', '정가', '가격', '무료 교환', '반품', '카드 할인', '할인코드', '사은품', '증정'];
+const REG_CUE = ['허가', '고시', '표시기준', '표시 기준', '심사', '식약처', 'mfds', 'fda', '규정', 'regulation', 'monograph', '품목허가', '보고', '가이드라인', 'guideline', 'sccs', 'annex', '컴플라이언스', '사용한도', '배합한도', '표시 광고', '표시·광고', '라벨', 'label', '법령', '개정', '시행'];
+const SPF_TEST_CUE = ['시험', '측정', '시험법', '시험 방법', '시험결과', '시험 결과', 'in vitro', 'in vivo', 'iso 24444', 'iso 24443', 'iso 24442', '프로토콜', 'protocol', '재현성', '편차', '인체적용시험', '임상', '효능평가', '효능 평가', 'spf 측정', 'pa 측정', '결과값'];
+const SPF_CTX = ['spf', '자외선차단제', '자외선 차단제', '자외선차단지수', 'pa++', 'pa+++', 'pa++++', 'uva', 'uvb', 'broad spectrum', '선크림', '썬크림', '선스틱', '선쿠션', '자외선 차단', '기능성화장품'];
+
+const LEARN_KEEP_CUES = ['표현', '영어 표현', '영어표현', '오늘의 표현', '비즈니스 영어', '일상 영어', '영어 공부', '영어공부', '영어회화', '영어 회화', '회화', '문법', '단어', '어휘', '발음', '스피킹', '영작', '번역', '예문', 'idiom', 'phrase', 'expression', 'vocabulary', 'grammar', 'pronunciation', 'speaking', 'toeic', 'opic', '오픽', 'ielts', '일본어 표현', '중국어 표현', '학습법', '공부법', '쉐도잉', 'shadowing', '따라 말하기', '영어 문장', '영어 단어', '뜻과 예문'];
+const LEARN_STRONG_CUES = ['영어 공부', '영어공부', '영어 표현', '영어표현', '오늘의 표현', '비즈니스 영어', '일상 영어', '영어회화', '영어 회화', '회화', '문법', '어휘', '발음', '스피킹', '영작', '예문', 'idiom', 'phrase', 'expression', 'vocabulary', 'grammar', 'toeic', 'opic', '오픽', 'ielts', '일본어 표현', '중국어 표현', '학습법', '공부법', '쉐도잉', 'shadowing'];
+
+const BOOK_RX = /(이\s?책|그\s?책|한\s?책|읽은\s?책|읽을\s?책|책\s?제목|책\s?추천|책\s?요약|책\s?리뷰|책\s?표지|독서|도서|신간|베스트셀러|스테디셀러|서평|저자|출판|완독|북\s?리뷰|isbn|\bbooks?\b|\bauthor\b)/i;
+
+const COOK_CUE = ['레시피', '만드는 법', '만드는법', '조리', '재료', '큰술', '작은술', '계량', '볶', '끓', '오븐', '에어프라이어', '전자레인지', '양념', '밀키트', '반죽', '굽기', '삶기', '찜', '무침', '드레싱', '소스 만들', '베이킹'];
+const REST_CUE = ['맛집', '카페', '영업시간', '브레이크타임', '라스트오더', '웨이팅', '주차', '예약', '도보', '출구', '평점', '별점', '가게', '식당', '베이커리', '위치', '주소', '네이버 지도', '카카오맵', '메뉴', '룸', '단체석', '대기'];
+const NUTR_CUE = ['칼로리', '영양', '단백질', '비타민', '식이섬유', '탄수화물', '나트륨', 'gi 지수', '혈당', '영양성분', '영양제', '다이어트', '저탄고지', '간헐적 단식', '콜레스테롤', '영양 정보', '영양성분표'];
+
+const PRICE_RX = /(\d{1,3}(,\d{3})+|\d{2,})\s?원|₩\s?\d+|\d+\s?%\s?(?:할인|off)|%\s?off/gi;
+
+const LEARN_STOP_KO = new Set(['그리고', '그래서', '하지만', '그런데', '정말', '너무', '이것', '그것', '저것', '위한', '대한', '통해', '위해', '관련', '경우', '때문', '이번', '오늘', '내일', '어제', '지금', '여기', '거기', '우리', '저는', '제가', '나는', '내가', '어떤', '무슨', '얼마', '언제', '어디', '누구', '어떻게', '근데', '그냥', '진짜', '완전', '엄청', '매우', '많이', '조금', '다시', '아주', '계속', '먼저', '나중', '이거', '그거', '저거', '여기서', '거기서', '이제', '그럼', '그러면', '그러니까', '있는', '없는', '하는', '되는', '같은', '다른', '이런', '그런', '저런', '모든', '각각', '하나', '둘', '셋', '특히', '예를', '들어', '참고', '확인', '내용', '사진', '스크린샷', '정리', '방법', '정보', '기록', '메모', '이미지', '텍스트', '링크', '저장', '보기', '목록', '선택', '사용', '가능', '필요', '중요', '많은', '좋은', '최근', '현재', '새로운', '기본', '전체', '부분', '사용자', '자료', '페이지', '화면', '버튼', '설정', '기능', '종류', '시간', '날짜', '장소', '이유', '결과', '문제', '해결', '주의', '참조', '원문', '출처', '분류검토', '기타']);
+const LEARN_STOP_EN = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'from', 'have', 'will', 'your', 'you', 'are', 'was', 'were', 'not', 'but', 'can', 'all', 'any', 'use', 'how', 'what', 'when', 'where', 'why', 'who', 'its', 'our', 'out', 'has', 'had', 'one', 'two', 'about', 'into', 'than', 'then', 'them', 'they', 'their', 'there', 'these', 'those', 'such', 'more', 'most', 'some', 'only', 'also', 'very', 'just', 'like', 'over', 'after', 'before', 'under', 'between', 'www', 'com', 'https', 'http', 'html', 'page', 'new', 'get', 'now', 'your', 'his', 'her', 'she', 'him', 'been', 'being', 'does', 'did', 'doing', 'each', 'other', 'which', 'while', 'should', 'would', 'could', 'may', 'might', 'must', 'shall', 'per', 'via', 'etc']);
+const GENERIC_DOMAINS = ['naver.com', 'm.naver.com', 'blog.naver.com', 'm.blog.naver.com', 'cafe.naver.com', 'google.com', 'google.co.kr', 'youtube.com', 'youtu.be', 'instagram.com', 'facebook.com', 'x.com', 'twitter.com', 't.co', 'daum.net', 'kakao.com', 'tistory.com', 'github.com', 'amazon.com', 'coupang.com', 'linkedin.com', 'notion.so'];
+
+/* ---- 기본 유틸 ---- */
+function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function engFmtDate(t) { const d = new Date(t); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; }
+function isAsciiTerm(s) { return /^[\x00-\x7f]+$/.test(s); }
+function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function countTerm(raw, compact, term, cap = 5) {
+  const k = String(term || '').trim().toLowerCase();
+  if (!k) return 0;
+  if (isAsciiTerm(k)) {
+    const re = new RegExp('(^|[^a-z0-9])' + reEsc(k) + '(?=$|[^a-z0-9])', 'g');
+    const m = raw.match(re);
+    return Math.min(m ? m.length : 0, cap);
+  }
+  const kt = k.replace(/\s+/g, '');
+  if (!kt) return 0;
+  let n = 0, p = 0;
+  while ((p = compact.indexOf(kt, p)) !== -1) { n++; p += kt.length; if (n >= cap) break; }
+  return n;
+}
+function countRx(raw, rx) { const m = raw.match(rx); return m ? m.length : 0; }
+function countSig(raw, compact, list) {
+  let n = 0;
+  for (const t of list) if (countTerm(raw, compact, t, 1) > 0) n++;
+  return n;
+}
+function scoreKeywords(raw, compact, kwString) {
+  let sc = 0; const matched = [];
+  for (const k0 of String(kwString || '').split(',')) {
+    const k = k0.trim().toLowerCase();
+    if (!k) continue;
+    const n = countTerm(raw, compact, k, 5);
+    if (n) { sc += (k.includes(' ') ? 1.4 : 1) * (1 + Math.min(n - 1, 4) * 0.4); matched.push(k); }
+  }
+  return {sc: r2(sc), matched};
+}
+function rankPos(scores) {
+  return Object.entries(scores).filter(([id, s]) => id !== 'etc' && s > 0).map(([id, s]) => ({id, s})).sort((a, b) => b.s - a.s || (a.id < b.id ? -1 : 1));
+}
+function enforceTop(sc, cid, margin = 0.9, floor = 2.0) {
+  let mx = 0;
+  for (const k in sc) if (k !== cid) mx = Math.max(mx, Number(sc[k]) || 0);
+  sc[cid] = Math.max(Number(sc[cid]) || 0, mx + margin, floor);
+}
+function normalizeTags(tags, max = 12) {
+  const arr = Array.isArray(tags) ? tags : (typeof tags === 'string' ? String(tags).split(',') : []);
+  const out = []; const seen = new Set();
+  for (const raw of arr) {
+    let t = String(raw == null ? '' : raw).trim().replace(/^#+/, '').trim();
+    if (!t) continue;
+    if (t.length > 24) t = t.slice(0, 24);
+    const key = t.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key); out.push(t);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+function legacyConfLevel(conf) { const c = Number(conf) || 0; return c >= 0.65 ? CONF_HIGH : c >= 0.5 ? CONF_MID : CONF_LOW; }
+function levelToNumeric(level) { return level === CONF_HIGH ? 0.9 : level === CONF_MID ? 0.65 : 0.3; }
+
+/* 예전(v1) 항목에 새 필드 기본값을 채워 넣는다. 기존 값은 절대 지우거나 바꾸지 않는다. */
+function normalizeItem(it) {
+  if (!it || typeof it !== 'object') return it;
+  if (!Array.isArray(it.tags)) it.tags = [];
+  else it.tags = normalizeTags(it.tags);
+  if (typeof it.subcat !== 'string') it.subcat = '';
+  if (!Array.isArray(it.candidates)) it.candidates = [];
+  if (!Array.isArray(it.autoTags)) it.autoTags = [];
+  if (!CONF_LEVELS.includes(it.catConfLevel)) it.catConfLevel = it.catManual ? CONF_HIGH : legacyConfLevel(it.conf);
+  if (typeof it.catReason !== 'string') it.catReason = it.catManual ? '직접 선택' : '';
+  if (typeof it.catMethod !== 'string' || !it.catMethod) it.catMethod = it.catManual ? 'manual' : (it.cat && it.cat !== 'etc' ? 'legacy' : '');
+  return it;
+}
+function needsReviewItem(it) {
+  if (!it || it.status === 'trash') return false;
+  if (it.ocr === 'pending') return false;
+  if (it.catManual) return false;
+  const lvl = it.catConfLevel || legacyConfLevel(it.conf);
+  return lvl === CONF_LOW || (Array.isArray(it.tags) && it.tags.includes(REVIEW_TAG));
+}
+
+/* v1 저장 분류 → v2 분류표로 안전하게 올린다(사용자가 추가·수정한 내용은 보존). */
+function migrateCats(stored) {
+  const defById = {}; DEFAULT_CATS.forEach(d => { defById[d.id] = d; });
+  if (!Array.isArray(stored) || !stored.length) {
+    return {cats: DEFAULT_CATS.map(d => ({...d, subs: d.subs.map(s => ({...s}))})), changed: true};
+  }
+  let changed = false;
+  const out = stored.map(c => {
+    if (!c || typeof c !== 'object') return c;
+    const d = defById[c.id];
+    if (!d) return c; // 사용자 추가 분류 보존
+    const n = {...c};
+    if (LEGACY_CAT_NAMES[c.id] && n.name === LEGACY_CAT_NAMES[c.id]) { n.name = d.name; changed = true; }
+    if (!Array.isArray(n.subs)) {
+      n.subs = d.subs.map(s => ({...s})); changed = true;
+      if (n.kw === LEGACY_DEFAULT_KW[c.id]) n.kw = d.kw;
+    }
+    if (n.emoji == null) { n.emoji = d.emoji; changed = true; }
+    if (n.color == null) { n.color = d.color; changed = true; }
+    return n;
+  });
+  return {cats: out, changed};
+}
+
+function pickSubcat(catDef, raw, compact, subBoost) {
+  const subs = (catDef && catDef.subs) || [];
+  let best = '', bestS = 0;
+  for (const s of subs) {
+    if (!s) continue;
+    const name = typeof s === 'string' ? s : s.name;
+    const kw = typeof s === 'string' ? '' : (s.kw || '');
+    if (!name) continue;
+    let sc = scoreKeywords(raw, compact, kw).sc;
+    for (const part of String(name).split(/[·,/]/)) {
+      const p = part.trim().toLowerCase();
+      if (p.length >= 2 && countTerm(raw, compact, p, 2) > 0) sc += 0.8;
+    }
+    if (subBoost && subBoost[name]) sc += subBoost[name];
+    if (sc > bestS) { bestS = sc; best = name; }
+  }
+  return {sub: best, score: r2(bestS)};
+}
+
+/* ---- 학습 규칙(수정 기억) ---- */
+const KO_PARTICLE_RX = /(으로서|으로써|에서는|에서도|에게서|한테서|까지는|부터는|이라도|이나마|을|를|이|가|은|는|에|에서|으로|로|와|과|의|도|만|까지|부터|에게|한테|처럼|보다|이나|란|이라는|라고|하고|이며|이면|라면)$/;
+function stripParticle(w) {
+  let s = w;
+  if (/^[가-힣]+$/.test(s)) {
+    for (let i = 0; i < 2; i++) { const n = s.replace(KO_PARTICLE_RX, ''); if (n !== s && n.length >= 2) s = n; else break; }
+  }
+  return s;
+}
+function extractDomain(u) {
+  let s = String(u || '').trim().toLowerCase();
+  if (!s) return '';
+  if (!/^https?:\/\//.test(s)) s = 'https://' + s;
+  try { return new URL(s).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+function extractLearnTokens(it) {
+  const text = [it && it.text || '', it && it.memo || ''].join(' ').toLowerCase();
+  const freq = new Map();
+  const add = (t, w = 1) => { t = String(t || '').trim(); if (!t || t.length < 2) return; freq.set(t, (freq.get(t) || 0) + w); };
+  const words = text.match(/[가-힣]{2,}|[a-z][a-z0-9+&-]{2,}/g) || [];
+  const kept = [];
+  for (const original of words) {
+    if (/^\d+$/.test(original)) continue;
+    const w = /^[가-힣]+$/.test(original) ? stripParticle(original) : original;
+    if (w.length < 2 || LEARN_STOP_KO.has(w) || LEARN_STOP_EN.has(w)) continue;
+    kept.push(w); add(w, 1);
+  }
+  for (let i = 0; i < kept.length - 1; i++) {
+    const a = kept[i], b = kept[i + 1];
+    if (a.length >= 2 && b.length >= 2 && (a + ' ' + b).length <= 30) add(a + ' ' + b, 1.2);
+  }
+  const ranked = [...freq.entries()].sort((x, y) => (y[1] - x[1]) || (y[0].length - x[0].length) || (x[0] < y[0] ? -1 : 1));
+  const out = [];
+  const push = t => { if (t && !out.includes(t) && out.length < 24) out.push(t); };
+  for (const [t] of ranked.filter(([t]) => !t.includes(' ')).slice(0, 12)) push(t);
+  for (const [t] of ranked.filter(([t]) => t.includes(' ')).slice(0, 8)) push(t);
+  return out;
+}
+function makeLearnedRule(args) {
+  const {item, toCat, toSub = '', toTags = [], fromCat = '', fromSub = '', learnedRules = [], now = Date.now()} = args || {};
+  if (!item || !toCat) return {rules: learnedRules, changed: false, rule: null};
+  const addTags = normalizeTags(toTags || [], 8);
+  const tokens = extractLearnTokens(item);
+  const app = String(item.app || '').toLowerCase().trim();
+  const domains = [];
+  for (const u of (Array.isArray(item.urls) ? item.urls : [])) {
+    const d = extractDomain(u);
+    if (d && !GENERIC_DOMAINS.includes(d) && !domains.includes(d)) domains.push(d);
+  }
+  if (!tokens.length && !app && !domains.length) return {rules: learnedRules, changed: false, rule: null};
+  const rules = learnedRules.slice();
+  const overlap = (a, b) => {
+    const A = new Set(a || []), B = new Set(b || []);
+    let n = 0; A.forEach(x => { if (B.has(x)) n++; });
+    const u = new Set([...A, ...B]).size || 1;
+    return n / u;
+  };
+  let ex = -1;
+  for (let i = 0; i < rules.length; i++) {
+    const r = rules[i];
+    if (!r || r.toCat !== toCat || (r.toSub || '') !== (toSub || '')) continue;
+    if (tokens.length && Array.isArray(r.tokens) && overlap(tokens, r.tokens) >= 0.5) { ex = i; break; }
+    if (!tokens.length && app && r.app === app) { ex = i; break; }
+  }
+  let rule;
+  if (ex >= 0) {
+    const r = {...rules[ex]};
+    r.tokens = normalizeTags([...(r.tokens || []), ...tokens], 30);
+    r.domains = [...new Set([...(r.domains || []), ...domains])].slice(0, 4);
+    if (!r.app && app) r.app = app;
+    r.count = (r.count || 1) + 1;
+    r.fromCat = fromCat || r.fromCat || '';
+    r.fromSub = fromSub || r.fromSub || '';
+    if (addTags.length) r.toTags = normalizeTags([...(r.toTags || []), ...addTags], 8);
+    r.updatedAt = now;
+    rule = r; rules[ex] = r;
+  } else {
+    rule = {id: 'lr' + now.toString(36) + Math.random().toString(36).slice(2, 6), tokens: tokens.slice(0, 24), app, domains: domains.slice(0, 4),
+      toCat, toSub: toSub || '', toTags: addTags, fromCat: fromCat || '', fromSub: fromSub || '', count: 1, createdAt: now, updatedAt: now};
+    rules.push(rule);
+  }
+  if (rules.length > 200) { rules.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); rules.length = 200; }
+  return {rules, changed: true, rule};
+}
+function mergeLearnedRules(existing, incoming) {
+  const out = Array.isArray(existing) ? existing.map(r => ({...r})) : [];
+  const key = r => (r.tokens || []).map(t => String(t).toLowerCase()).sort().join('|');
+  for (const r of (incoming || [])) {
+    if (!r || !r.toCat) continue;
+    let i = out.findIndex(x => x && x.id === r.id);
+    if (i < 0) i = out.findIndex(x => x && x.toCat === r.toCat && (x.toSub || '') === (r.toSub || '') && key(x) === key(r));
+    if (i >= 0) {
+      out[i] = {...out[i], ...r, count: Math.max(out[i].count || 1, r.count || 1), updatedAt: Math.max(out[i].updatedAt || 0, r.updatedAt || 0)};
+    } else out.push({...r});
+  }
+  if (out.length > 200) { out.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); out.length = 200; }
+  return out;
+}
+function applyLearnedRules(raw, compact, app, urls, rules, catIds) {
+  const catBoost = {}, subBoostByCat = {}, tags = [], hits = [];
+  for (const r of (Array.isArray(rules) ? rules : [])) {
+    if (!r || !r.toCat || !catIds.has(r.toCat)) continue;
+    let m = 0; const hitTokens = [];
+    for (const t of (r.tokens || [])) {
+      const tt = String(t).toLowerCase();
+      if (!tt) continue;
+      if (countTerm(raw, compact, tt, 2) > 0) { m++; hitTokens.push(tt); }
+    }
+    if (r.app && app && app.includes(String(r.app).toLowerCase())) { m++; hitTokens.push('앱:' + r.app); }
+    for (const d of (r.domains || [])) {
+      if (urls.some(u => String(u).toLowerCase().includes(String(d).toLowerCase()))) { m++; hitTokens.push('도메인:' + d); break; }
+    }
+    if (!m) continue;
+    const plain = hitTokens.filter(t => !/^(앱|도메인):/.test(t));
+    const longest = plain.reduce((a, t) => Math.max(a, t.length), 0);
+    let strength;
+    if (m >= 2) strength = 3.2;
+    else if (r.app || (r.domains || []).length) strength = 2.8;
+    else strength = longest >= 5 ? 2.4 : longest >= 3 ? 1.8 : 1.2;
+    strength += Math.min((r.count || 1) - 1, 4) * 0.35 + Math.min(m - 1, 3) * 0.4;
+    catBoost[r.toCat] = (catBoost[r.toCat] || 0) + strength;
+    if (r.toSub) {
+      subBoostByCat[r.toCat] = subBoostByCat[r.toCat] || {};
+      subBoostByCat[r.toCat][r.toSub] = (subBoostByCat[r.toCat][r.toSub] || 0) + 2.0;
+    }
+    for (const t of (r.toTags || [])) tags.push(t);
+    hits.push({ruleId: r.id, toCat: r.toCat, toSub: r.toSub || '', tokens: hitTokens, strength: r2(strength)});
+  }
+  return {catBoost, subBoostByCat, tags: normalizeTags(tags), hits};
+}
+
+/* ---- 메인 분류 ---- */
+function classifyItem(it, cats, learnedRules = [], opts = {}) {
+  const list = (Array.isArray(cats) ? cats : []).filter(Boolean);
+  const byId = {}; for (const c of list) byId[c.id] = c;
+  const catIds = new Set(list.map(c => c.id));
+  const catName = id => (byId[id] && byId[id].name) || (id === 'etc' ? '기타' : String(id || '기타'));
+  const text = String((it && it.text) || '').toLowerCase();
+  const memo = String((it && it.memo) || '').toLowerCase();
+  const raw = (text + '\n' + memo).trim();
+  const compact = raw.replace(/\s+/g, '');
+  const app = String((it && it.app) || '').toLowerCase();
+  const urls = Array.isArray(it && it.urls) ? it.urls : [];
+  const flags = {};
+
+  // 1) 분류·세부 키워드 점수
+  const sc = {}, matchedKw = {};
+  for (const c of list) {
+    if (c.id === 'etc') { sc.etc = 0; matchedKw.etc = []; continue; }
+    const r = scoreKeywords(raw, compact, c.kw);
+    sc[c.id] = r.sc; matchedKw[c.id] = r.matched;
+  }
+  for (const id of ['rnd', 'reg', 'biz', 'learn', 'growth', 'money', 'shop', 'place', 'food', 'health', 'life']) if (sc[id] === undefined) { sc[id] = 0; matchedKw[id] = []; }
+
+  const priceN = countRx(raw, PRICE_RX);
+  if (priceN) sc.shop = (sc.shop || 0) + Math.min(priceN, 3) * 0.9;
+
+  // 2) 앱 힌트: 아주 약한 보조(내용 키워드가 없거나, 동점/근접일 때만 0.5)
+  let appHint = '';
+  for (const k in APP_HINT) { if (app && app.includes(k)) { appHint = APP_HINT[k]; break; } }
+  if (appHint && sc[appHint] !== undefined) {
+    const r0 = rankPos(sc);
+    if (!r0.length) { sc[appHint] = 0.5; flags.appHint = appHint; }
+    else {
+      const top0 = r0[0].s, sec0 = r0[1] ? r0[1].s : 0;
+      if (top0 - sec0 <= 0.5 && top0 - (sc[appHint] || 0) <= 0.5) { sc[appHint] = (sc[appHint] || 0) + 0.5; flags.appHint = appHint; }
+    }
+  }
+
+  // 3) 학습한 수정 규칙: 내용 키워드보다 우선(최고 점수 위로 끌어올림)
+  const lr = applyLearnedRules(raw, compact, app, urls, learnedRules, catIds);
+  if (lr.hits.length) {
+    const maxSc = Math.max(0, ...Object.values(sc).map(Number).filter(n => !isNaN(n)));
+    for (const cid in lr.catBoost) {
+      sc[cid] = Math.max(Number(sc[cid]) || 0, maxSc + 0.8) + lr.catBoost[cid];
+    }
+    flags.learned = true;
+  }
+
+  // 4) 사용자 규칙(동점·충돌 해소)
+  // 4-1) 외국어 글은 '표현을 배우려는 것'일 때만 영어·외국어, 아니면 내용 주제로
+  const learnKeepN = countSig(raw, compact, LEARN_KEEP_CUES);
+  if (sc.learn > 0 || learnKeepN > 0) {
+    if (learnKeepN === 0) { sc.learn = 0; flags.learnVeto = true; }
+    else if (sc.learn === 0 && countSig(raw, compact, LEARN_STRONG_CUES) > 0) sc.learn = 1.5;
+    // 표현을 배우려는 글은 내용 단어(카페·여행 등) 때문에 다른 분류로 끌려가지 않게 우선
+    if (sc.learn > 0 && learnKeepN > 0 && countSig(raw, compact, LEARN_STRONG_CUES) > 0) {
+      enforceTop(sc, 'learn', 0.9); flags.decisive = true; flags.learnPick = true;
+    }
+  }
+
+  // 4-2) 선케어 제품: 성분·기술 → R&D / 매출·트렌드 → 비즈니스 / 가격·구매 → 쇼핑
+  const skCtx = countSig(raw, compact, SKINCARE_CTX) > 0;
+  if (skCtx && !flags.learnPick) {
+    flags.skincare = true;
+    const rndN = countSig(raw, compact, RND_TECH);
+    const bizN = countSig(raw, compact, BIZ_MARKET);
+    const shopN = countSig(raw, compact, SHOP_BUY) + (priceN > 0 ? 1 : 0);
+    let pick = '';
+    if (shopN > 0 && shopN >= rndN && shopN >= bizN) pick = 'shop';
+    else if (rndN > 0 && rndN >= bizN) pick = 'rnd';
+    else if (bizN > 0) pick = 'biz';
+    else if (shopN > 0) pick = 'shop';
+    if (pick) { enforceTop(sc, pick, 0.9); flags.decisive = true; flags.skincarePick = pick; }
+  }
+
+  // 4-3) 자외선차단제 허가·SPF 표시 기준 → 규제·법령 / SPF 시험 방법·결과 → R&D·선케어
+  const spfCtx = countSig(raw, compact, SPF_CTX) > 0;
+  if (spfCtx && !flags.learnPick) {
+    let regN = countSig(raw, compact, REG_CUE);
+    let testN = countSig(raw, compact, SPF_TEST_CUE);
+    if (/표시\s?기준/.test(raw)) regN += 2;
+    if (/허가|고시|심사|품목허가/.test(raw)) regN += 1;
+    if (/시험\s?(방법|법|결과|프로토콜)/.test(raw) || /iso\s?2444[234]/.test(raw)) testN += 2;
+    if (/in\s?vivo|in\s?vitro/.test(raw)) testN += 1;
+    if (regN > 0 || testN > 0) {
+      let pick = '';
+      if (regN > testN) pick = 'reg';
+      else if (testN > regN) pick = 'rnd';
+      else if (regN === testN && regN > 0) pick = /표시\s?기준|허가/.test(raw) ? 'reg' : 'rnd';
+      if (pick) {
+        enforceTop(sc, pick, 1.1);
+        flags.decisive = true; flags.spfPick = pick;
+        if (pick === 'rnd') flags.spfTest = true;
+      }
+    }
+  }
+
+  // 4-4) 음식: 만드는 법 → 레시피 / 가게 → 맛집·여행 / 영양 정보 → 건강
+  const cookN = countSig(raw, compact, COOK_CUE);
+  const restN = countSig(raw, compact, REST_CUE);
+  const nutrN = countSig(raw, compact, NUTR_CUE);
+  if (!flags.learnPick && cookN + restN + nutrN > 0) {
+    const dishLike = sc.food > 0 || sc.place > 0 || cookN > 0 || restN > 0;
+    const mx = Math.max(cookN, restN, nutrN);
+    if (dishLike && mx > 0) {
+      const cands = [];
+      if (cookN === mx) cands.push('food');
+      if (restN === mx) cands.push('place');
+      if (nutrN === mx) cands.push('health');
+      const pick = cands.includes('food') ? 'food' : cands.includes('place') ? 'place' : 'health';
+      enforceTop(sc, pick, 1.0);
+      flags.decisive = true; flags.foodPick = pick;
+    }
+  }
+
+  // 4-5) 책: 자기계발·명상으로 고정하지 않고 책의 주제로. 주제 단서가 전혀 없을 때만 임시 배치
+  const isBook = BOOK_RX.test(raw);
+  if (isBook) {
+    flags.book = true;
+    const rNow = rankPos(sc);
+    if (!rNow.length) { sc.growth = Math.max(sc.growth || 0, 1.2); flags.bookProvisional = true; }
+  }
+
+  // 5) 순위·동점 처리(업무 관련 분류 우선)
+  let ranked = rankPos(sc);
+  let top = ranked[0] || null;
+  let second = ranked[1] || null;
+  if (top && second && !flags.learned) {
+    const gap = top.s - second.s;
+    if (gap <= 0.7) {
+      const tieCands = ranked.filter(x => top.s - x.s <= 0.7);
+      const workPick = tieCands.find(x => WORK_CAT_IDS.includes(x.id));
+      if (workPick && workPick.id !== top.id) {
+        flags.workTie = true; flags.workTieLoser = top.id;
+        top = workPick;
+        sc[top.id] = Math.max(sc[top.id], second.s + 0.9);
+        ranked = rankPos(sc);
+        second = ranked.find(x => x.id !== top.id) || null;
+        flags.decisive = true;
+      }
+    }
+  }
+
+  let cat = top ? top.id : (flags.bookProvisional ? 'growth' : 'etc');
+  let topS = top ? Number(sc[top.id] || 0) : 0;
+  let secS = 0;
+  for (const k in sc) if (k !== cat) secS = Math.max(secS, Number(sc[k]) || 0);
+  const ratio = (topS + secS) > 0 ? topS / (topS + secS) : 0;
+
+  // 6) 확신도
+  let confLevel;
+  if (cat === 'etc' || topS <= 0) confLevel = CONF_LOW;
+  else if (topS >= 2.0 && ratio >= 0.64 && (topS - secS) >= 0.9) confLevel = CONF_HIGH;
+  else if (topS >= 1.0 && ratio > 0.55 && (topS - secS) >= 0.4) confLevel = CONF_MID;
+  else confLevel = CONF_LOW;
+  if (flags.decisive && cat !== 'etc' && topS > secS && (topS - secS) >= 0.85) confLevel = CONF_HIGH;
+  const closeTie = secS > 0 && (topS - secS) <= 0.7;
+
+  // 7) 세부 분류
+  let subcat = '';
+  const chosenDef = byId[cat];
+  if (chosenDef && Array.isArray(chosenDef.subs) && chosenDef.subs.length) {
+    const subBoost = {};
+    for (const h of lr.hits) if (h.toCat === cat && h.toSub) subBoost[h.toSub] = (subBoost[h.toSub] || 0) + 2.0;
+    subcat = pickSubcat(chosenDef, raw, compact, subBoost).sub;
+    if (isBook && cat === 'growth') subcat = '책';
+  }
+
+  // 8) 태그(다른 주제 + 책 + 학습 태그 + 분류검토)
+  const auto = [];
+  if (isBook) auto.push('책');
+  if (!flags.learned) {
+    for (const x of ranked) {
+      if (x.id === cat || x.id === 'etc') continue;
+      const xs = Number(sc[x.id]) || 0;
+      if (xs >= 1.0 && xs >= topS * 0.5 && auto.length < 4) auto.push(catName(x.id));
+    }
+  }
+  if (flags.workTie && flags.workTieLoser) auto.push(catName(flags.workTieLoser));
+  for (const t of lr.tags) auto.push(t);
+  if (confLevel === CONF_LOW) auto.push(REVIEW_TAG);
+  const autoTags = normalizeTags(auto, 10);
+
+  // 9) 후보(확신도 낮음일 때)
+  const candidates = [];
+  if (confLevel === CONF_LOW) {
+    for (const x of ranked.filter(y => y.id !== cat).slice(0, 3)) {
+      const d = byId[x.id];
+      const sub = d && d.subs && d.subs.length ? pickSubcat(d, raw, compact).sub : '';
+      candidates.push({cat: x.id, subcat: sub, score: r2(x.s)});
+    }
+  }
+
+  // 10) 분류 이유 한 줄
+  let reason = '';
+  const subPart = subcat ? ` · ${subcat}` : '';
+  if (lr.hits.length) {
+    const h = lr.hits.slice().sort((a, b) => b.strength - a.strength)[0];
+    const toks = h.tokens.slice(0, 2).map(t => `‘${String(t).replace(/^(앱|도메인):/, '')}’`).join(', ');
+    reason = `학습한 수정 규칙(${toks}) → ${catName(h.toCat)}${h.toCat === cat ? subPart : ''}`;
+  } else if (flags.spfPick) {
+    reason = (flags.spfPick === 'reg' ? `‘자외선차단제 허가·표시 기준’ 규칙 → 규제·법령` : `‘SPF 시험 방법·결과’ 규칙 → R&D·선케어`) + subPart;
+  } else if (flags.skincarePick) {
+    reason = ({rnd: '‘성분·기술’ 규칙 → R&D·선케어', biz: '‘매출·트렌드’ 규칙 → 비즈니스·시장', shop: '‘가격·구매 정보’ 규칙 → 쇼핑'}[flags.skincarePick] || '선케어 제품 규칙') + subPart;
+  } else if (flags.foodPick) {
+    reason = ({food: '‘만드는 법(조리)’ 규칙 → 레시피', place: '‘가게 정보’ 규칙 → 맛집·여행', health: '‘영양 정보’ 규칙 → 건강'}[flags.foodPick] || '음식 규칙') + subPart;
+  } else if (flags.bookProvisional) {
+    reason = '책 스크린샷 — 주제 단서가 적어 임시로 자기계발·명상 · 책 (확인 필요)';
+  } else if (!top) {
+    reason = (flags.learnVeto ? '외국어 표현 학습 단서가 없어 ' : '') + '내용에서 분류 단서를 찾지 못했습니다 — 확인 필요';
+  } else if (flags.appHint && (!matchedKw[cat] || !matchedKw[cat].length)) {
+    reason = `내용 단서가 적어 앱 이름(${(it && it.app) || appHint})만으로 임시 분류 — 확인 필요`;
+  } else {
+    const kws = (matchedKw[cat] || []).slice(0, 4);
+    const tail = flags.learnVeto ? ' (외국어 표현 학습 단서 없음 → 주제로 분류)' : '';
+    reason = (kws.length ? `키워드 ${kws.map(k => `‘${k}`).join(', ')} → ${catName(cat)}${subPart}` : `${catName(cat)}${subPart}`) + tail;
+    if (flags.workTie) reason = `업무 분류 우선 규칙(동점 후보 ${catName(flags.workTieLoser)}) → ${catName(cat)}${subPart}`;
+  }
+  if (flags.learned && lr.hits.length > 1) reason += ` (규칙 ${lr.hits.length}개 적용)`;
+
+  return {
+    cat, subcat, confLevel, confidence: r2(ratio), reason,
+    tags: autoTags, autoTags, candidates,
+    scores: Object.fromEntries(Object.entries(sc).map(([k, v]) => [k, r2(v)])),
+    matched: (matchedKw[cat] || []).slice(0, 8),
+    learnedHits: lr.hits, closeTie, method: opts.method || 'rule',
+    flags, ambiguous: confLevel !== CONF_HIGH || closeTie,
+  };
+}
+
+function isAmbiguousResult(r) { return !!r && (r.confLevel !== CONF_HIGH || !!r.closeTie); }
+
+/* 분류 결과를 항목에 반영(사용자가 직접 붙인 태그는 보존, 자동 태그만 교체) */
+function applyClassifyResult(it, r) {
+  it.cat = (r && r.cat) || 'etc';
+  it.subcat = (r && r.subcat) || '';
+  it.catConfLevel = (r && CONF_LEVELS.includes(r.confLevel)) ? r.confLevel : CONF_LOW;
+  it.conf = (r && typeof r.confidence === 'number') ? r.confidence : levelToNumeric(it.catConfLevel);
+  it.catReason = (r && r.reason) || '';
+  it.candidates = Array.isArray(r && r.candidates) ? r.candidates : [];
+  it.catMethod = (r && r.method) || 'rule';
+  const newAuto = normalizeTags((r && (r.autoTags || r.tags)) || []);
+  const prevAuto = Array.isArray(it.autoTags) ? it.autoTags : [];
+  const userTags = (Array.isArray(it.tags) ? it.tags : []).filter(t => !prevAuto.includes(t));
+  it.autoTags = newAuto;
+  it.tags = normalizeTags([...userTags, ...newAuto]);
+  it.catUpdatedAt = Date.now();
+  return it;
+}
+
+/* 사용자가 분류/세부를 직접 고쳤을 때 — 확신도 높음으로 확정, 분류검토 태그 제거 */
+function applyManualCategory(it, newCat, newSub, cats) {
+  const byId = {}; (Array.isArray(cats) ? cats : []).forEach(c => { byId[c.id] = c; });
+  const def = byId[newCat] || UNCAT;
+  const prev = {cat: it.cat || 'etc', subcat: it.subcat || ''};
+  it.cat = newCat;
+  if (newSub !== undefined) it.subcat = newSub || '';
+  else if (!(def.subs || []).some(s => (s.name || s) === it.subcat)) it.subcat = '';
+  it.catManual = true; it.catMethod = 'manual';
+  it.catConfLevel = CONF_HIGH; it.conf = 1;
+  it.catReason = `직접 선택 → ${def.name}${it.subcat ? ' · ' + it.subcat : ''}`;
+  it.candidates = [];
+  it.autoTags = (Array.isArray(it.autoTags) ? it.autoTags : []).filter(t => t !== REVIEW_TAG);
+  it.tags = normalizeTags((Array.isArray(it.tags) ? it.tags : []).filter(t => t !== REVIEW_TAG));
+  it.catUpdatedAt = Date.now();
+  return prev;
+}
+
+/* ---- AI 보조 분류(선택) ---- */
+function collectAllTags(items, excludeId) {
+  const set = new Set();
+  for (const it of (items || [])) {
+    if (!it || it.id === excludeId) continue;
+    for (const t of (it.tags || [])) if (t && t !== REVIEW_TAG) set.add(t);
+  }
+  return [...set].sort((a, b) => a.localeCompare(b, 'ko'));
+}
+function suggestTagsForItem(it, allTags, max = 8) {
+  const raw = [it && it.text || '', it && it.memo || ''].join(' ').toLowerCase();
+  const compact = raw.replace(/\s+/g, '');
+  const out = [];
+  for (const t of (allTags || [])) {
+    if (!t || t === REVIEW_TAG) continue;
+    const tl = String(t).toLowerCase();
+    if (raw.includes(tl) || compact.includes(tl.replace(/\s+/g, ''))) out.push(t);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+function buildClassifyPrompt({it, cats, existingTags = [], maxChars = 600}) {
+  const list = (cats || []).filter(Boolean);
+  const catLines = list.map(c => {
+    const subs = (c.subs || []).map(s => (typeof s === 'string' ? s : s.name)).filter(Boolean).join(', ');
+    return `- ${c.name}${subs ? ': ' + subs : ' (세부 없음)'}`;
+  }).join('\n');
+  const sys = [
+    '너는 개인 스크랩 정리함의 분류기다. 스크랩 1개를 아래 12개 분류 중 하나로 배정한다.',
+    "가장 중요한 기준: 앱 이름·출처가 아니라 '나중에 무엇을 하려고 다시 찾을 내용인가'.",
+    '규칙:',
+    '- 선케어 제품: 성분·기술이면 R&D·선케어, 매출·트렌드면 비즈니스·시장, 가격·구매 정보면 쇼핑',
+    '- 자외선차단제 허가·SPF 표시 기준은 규제·법령, SPF 시험 방법·결과는 R&D·선케어',
+    '- 외국어 글은 표현을 배우려는 것일 때만 영어·외국어, 아니면 내용의 주제로 분류',
+    '- 책은 자기계발·명상으로 고정하지 않고 책의 주제로 분류',
+    '- 음식: 만드는 법은 레시피, 가게는 맛집·여행, 영양 정보는 건강',
+    '- 둘 이상 맞으면 업무 관련 분류(R&D·선케어, 규제·법령, 비즈니스·시장)를 우선하고, 나머지 주제는 tags에 남긴다',
+    '- confidence는 높음/보통/낮음 중 하나. 확실하지 않으면 낮음.',
+    '분류 목록:',
+    catLines,
+    '기존 태그(가능하면 그대로 재사용): ' + ((existingTags || []).slice(0, 40).join(', ') || '(없음)'),
+    'JSON 객체 하나만 출력: {"category":"분류명","subcategory":"세부 분류명 또는 빈 문자열","confidence":"높음|보통|낮음","reason":"한국어 한 줄 이유","tags":["태그1","태그2"]}',
+  ].join('\n');
+  const text = String((it && it.text) || '').trim().replace(/\s+/g, ' ').slice(0, maxChars);
+  const memo = String((it && it.memo) || '').trim().slice(0, 200);
+  const user = `앱: ${(it && it.app) || '(알 수 없음)'}\n메모: ${memo || '(없음)'}\n글자: ${text || '(없음)'}`;
+  return {system: sys, user, prompt: sys + '\n\n' + user};
+}
+function normalizeName(s) { return String(s || '').toLowerCase().replace(/[\s·,\-_/]+/g, ''); }
+function parseAIResponse(text, cats, existingTags = []) {
+  const list = (cats || []).filter(Boolean);
+  let t = String(text || '').trim();
+  t = t.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) t = t.slice(a, b + 1);
+  let obj;
+  try { obj = JSON.parse(t); } catch { return {ok: false, error: 'AI 응답을 JSON으로 읽지 못했습니다'}; }
+  if (!obj || typeof obj !== 'object') return {ok: false, error: 'AI 응답 형식 오류'};
+  const catRaw = obj.category || obj.cat || '';
+  const cn = normalizeName(catRaw);
+  let catDef = list.find(c => normalizeName(c.name) === cn || normalizeName(c.id) === cn);
+  if (!catDef) catDef = list.find(c => cn && (normalizeName(c.name).includes(cn) || cn.includes(normalizeName(c.name))));
+  if (!catDef) return {ok: false, error: `알 수 없는 분류: ${catRaw}`};
+  let sub = String(obj.subcategory || obj.sub || '').trim();
+  if (catDef.id === 'etc' || !Array.isArray(catDef.subs) || !catDef.subs.length) sub = '';
+  else {
+    const names = catDef.subs.map(s => (typeof s === 'string' ? s : s.name));
+    const sn = normalizeName(sub);
+    let m = names.find(n => normalizeName(n) === sn);
+    if (!m && sn) m = names.find(n => normalizeName(n).includes(sn) || sn.includes(normalizeName(n)));
+    sub = m || '';
+  }
+  let conf = obj.confidence != null ? obj.confidence : obj.conf;
+  let confLevel;
+  if (typeof conf === 'number') confLevel = conf >= 0.75 ? CONF_HIGH : conf >= 0.5 ? CONF_MID : CONF_LOW;
+  else {
+    const c = String(conf || '').trim().toLowerCase();
+    if (['높음', 'high', '상', '확실'].includes(c)) confLevel = CONF_HIGH;
+    else if (['보통', 'medium', 'mid', '중'].includes(c)) confLevel = CONF_MID;
+    else confLevel = CONF_LOW;
+  }
+  const exMap = new Map((existingTags || []).map(x => [normalizeName(x), x]));
+  const rawTags = Array.isArray(obj.tags) ? obj.tags : (typeof obj.tags === 'string' ? obj.tags.split(',') : []);
+  const tags = normalizeTags(rawTags.map(x => exMap.get(normalizeName(x)) || x).filter(x => x !== REVIEW_TAG), 6);
+  const reason = String(obj.reason || obj.category_reason || '').trim().replace(/\s+/g, ' ').slice(0, 160);
+  return {ok: true, cat: catDef.id, subcat: sub, confLevel, reason, tags};
+}
+function buildAIClassifyRequest(ai, promptObj) {
+  if (!ai || !ai.key) return null;
+  const provider = ai.provider === 'openai' ? 'openai' : 'gemini';
+  if (provider === 'gemini') {
+    const model = ai.model || 'gemini-2.0-flash';
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model.replace(/^models\//, '')) + ':generateContent?key=' + encodeURIComponent(ai.key);
+    const body = {contents: [{role: 'user', parts: [{text: promptObj.prompt || ((promptObj.system || '') + '\n\n' + (promptObj.user || ''))}]}],
+      generationConfig: {temperature: 0, responseMimeType: 'application/json'}};
+    return {provider, url, init: {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}};
+  }
+  const model = ai.model || 'gpt-4o-mini';
+  const endpoint = ai.endpoint || 'https://api.openai.com/v1/chat/completions';
+  const body = {model, temperature: 0, response_format: {type: 'json_object'},
+    messages: [{role: 'system', content: promptObj.system || ''}, {role: 'user', content: promptObj.user || ''}]};
+  return {provider, url: endpoint, init: {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + ai.key}, body: JSON.stringify(body)}};
+}
+function parseAIHttpResponse(provider, data) {
+  if (provider === 'gemini') {
+    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+    const text = Array.isArray(parts) ? parts.map(p => p.text || '').join('') : '';
+    const tokens = (data && data.usageMetadata && (data.usageMetadata.totalTokenCount || 0)) || 0;
+    return {text, tokens};
+  }
+  const text = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+  const tokens = (data && data.usage && data.usage.total_tokens) || 0;
+  return {text, tokens};
+}
+function aiResultToClassify(it, out, base) {
+  const low = out.confLevel === CONF_LOW;
+  const auto = [...(out.tags || [])];
+  if (low) auto.push(REVIEW_TAG);
+  const cands = low ? ((base && base.candidates && base.candidates.length ? base.candidates : []).slice(0, 3)) : [];
+  return {
+    cat: out.cat, subcat: out.subcat || '', confLevel: out.confLevel,
+    confidence: out.confLevel === CONF_HIGH ? 0.9 : out.confLevel === CONF_MID ? 0.65 : 0.35,
+    reason: 'AI 분류: ' + (out.reason || '') + (low ? ' (확인 필요)' : ''),
+    candidates: cands, autoTags: normalizeTags(auto, 10), method: 'ai', closeTie: false, ambiguous: out.confLevel !== CONF_HIGH,
+  };
+}
+function estimateSavedTokens(savedCalls) { return Math.max(0, Math.round((Number(savedCalls) || 0) * EST_TOKENS_PER_CALL)); }
+
+/* ---- 다시 분류 미리보기(순수) ---- */
+function itemLabel(it) {
+  const m = (it && it.memo) || '';
+  if (m.trim()) return m.trim().slice(0, 40);
+  const first = String((it && it.text) || '').split('\n').map(s => s.trim()).find(Boolean);
+  return (first || (it && it.name) || '').slice(0, 40);
+}
+function suggestNewCategory(items) {
+  const df = new Map();
+  for (const it of (items || [])) {
+    const toks = new Set(extractLearnTokens(it).filter(t => !t.includes(' ')).slice(0, 12));
+    for (const t of toks) df.set(t, (df.get(t) || 0) + 1);
+  }
+  const n = (items || []).length;
+  const minDf = Math.max(2, Math.ceil(n * 0.5));
+  let arr = [...df.entries()].filter(([t, c]) => c >= minDf && t.length >= 2);
+  if (!arr.length) arr = [...df.entries()].filter(([t]) => t.length >= 2);
+  arr.sort((a, b) => (b[1] - a[1]) || (b[0].length - a[0].length));
+  return arr.slice(0, 5).map(([token, count]) => ({token, count}));
+}
+function buildReclassifyPreview(items, cats, learnedRules = [], opts = {}) {
+  const changes = [];
+  let scanned = 0, manualSkipped = 0, pendingSkipped = 0, unchanged = 0, changeCount = 0;
+  let reviewCount = 0, newReviewCount = 0, etcCount = 0, aiEligible = 0;
+  const etcItems = [];
+  for (const it of (items || [])) {
+    if (!it) continue;
+    if (it.status === 'trash') continue;
+    scanned++;
+    if (it.catManual) { manualSkipped++; continue; }
+    if (it.ocr === 'pending') { pendingSkipped++; continue; }
+    const r = classifyItem(it, cats, learnedRules);
+    const before = {cat: it.cat || 'etc', subcat: it.subcat || '', confLevel: it.catConfLevel || legacyConfLevel(it.conf)};
+    const lowBefore = before.confLevel === CONF_LOW || (Array.isArray(it.tags) && it.tags.includes(REVIEW_TAG));
+    const lowAfter = r.confLevel === CONF_LOW;
+    if (lowAfter) { reviewCount++; if (!lowBefore) newReviewCount++; }
+    if (r.cat === 'etc') { etcCount++; if (etcItems.length < 60) etcItems.push(it); }
+    const amb = isAmbiguousResult(r);
+    const changed = before.cat !== r.cat || before.subcat !== (r.subcat || '') || before.confLevel !== r.confLevel || lowBefore !== lowAfter;
+    if (!changed) { unchanged++; continue; }
+    changeCount++;
+    if (amb) aiEligible++;
+    changes.push({id: it.id, label: itemLabel(it), before, after: {cat: r.cat, subcat: r.subcat || '', confLevel: r.confLevel, reason: r.reason, tags: r.tags}, low: lowAfter, aiEligible: amb, result: r});
+  }
+  return {
+    scanned, manualSkipped, pendingSkipped, unchanged, changeCount, reviewCount, newReviewCount, etcCount,
+    aiEligible, ruleOnly: changeCount - aiEligible,
+    etcSuggestion: etcCount >= 3 ? {count: etcCount, tokens: suggestNewCategory(etcItems)} : null,
+    changes,
+  };
+}
+
+/* ---- Markdown 내보내기 / 검색 결과 요약(순수) ---- */
+function buildMarkdownExport(items, cats, opts = {}) {
+  const list = (items || []).filter(Boolean);
+  const byId = {}; (cats || []).forEach(c => { byId[c.id] = c; });
+  const cname = id => (byId[id] && byId[id].name) || (id === 'etc' ? '기타' : String(id || '기타'));
+  const cemoji = id => (byId[id] && byId[id].emoji) || '📎';
+  const date = opts.date || Date.now();
+  const exportItems = list.map((it, i) => ({it, ref: i + 1, level: it.catConfLevel || legacyConfLevel(it.conf)}));
+  const lows = exportItems.filter(e => e.level === CONF_LOW || (Array.isArray(e.it.tags) && e.it.tags.includes(REVIEW_TAG)));
+  let md = `# ${opts.title || '스크랩 정리함 내보내기'} (${engFmtDate(date)})\n`;
+  if (opts.query) md += `\n> 검색어: ${opts.query}\n`;
+  md += `\n- 내보낸 항목: ${list.length}장\n- 분류 확인 필요: ${lows.length}장\n`;
+  const groups = {};
+  for (const e of exportItems) { const cid = e.it.cat || 'etc'; (groups[cid] = groups[cid] || []).push(e); }
+  const order = (cats || []).map(c => c.id);
+  const ids = Object.keys(groups).sort((a, b) => ((order.indexOf(a) + 1) || 99) - ((order.indexOf(b) + 1) || 99));
+  for (const cid of ids) {
+    md += `\n## ${cemoji(cid)} ${cname(cid)}\n`;
+    for (const {it, ref, level} of groups[cid]) {
+      const tags = normalizeTags([...(Array.isArray(it.tags) ? it.tags : []), ...(level === CONF_LOW ? [REVIEW_TAG] : [])], 20);
+      md += `\n### #${ref} · ${engFmtDate(it.takenAt || date)}${it.memo ? ' — ' + it.memo : ''}\n`;
+      md += `- category: ${cname(it.cat || 'etc')}\n`;
+      md += `- subcategory: ${it.subcat || ''}\n`;
+      md += `- category_confidence: ${level}\n`;
+      md += `- category_reason: ${it.catReason || ''}\n`;
+      md += `- tags: [${tags.join(', ')}]\n`;
+      if (Array.isArray(it.urls) && it.urls.length) md += it.urls.map(u => `- url: ${u}`).join('\n') + '\n';
+      if (it.text) md += '\n' + String(it.text).split('\n').map(l => '> ' + l).join('\n') + '\n';
+    }
+  }
+  if (lows.length) {
+    md += `\n## ⚠️ 분류 확인 필요\n`;
+    for (const {it, ref} of lows) {
+      const cands = (it.candidates || []).map(x => cname(x.cat) + (x.subcat ? ' · ' + x.subcat : '')).filter(Boolean);
+      md += `- #${ref} · ${engFmtDate(it.takenAt || date)} · 선택 분류: ${cname(it.cat || 'etc')}${it.subcat ? ' · ' + it.subcat : ''} · 다른 후보: ${cands.length ? cands.join(', ') : '없음'}${it.catReason ? ' · 이유: ' + it.catReason : ''}\n`;
+    }
+  }
+  const etcItems = exportItems.filter(e => (e.it.cat || 'etc') === 'etc').map(e => e.it);
+  if (etcItems.length >= 3) {
+    const sug = suggestNewCategory(etcItems);
+    md += `\n## 💡 새 분류 후보 제안\n- ‘기타’에 ${etcItems.length}장이 모였습니다.` + (sug.length ? ` 공통 단어: ${sug.slice(0, 3).map(s => s.token).join(', ')}` : '') + ` — 새 분류로 만들지 고려해 보세요. (자동으로 만들지 않았습니다 · 설정 → 분류 추가)\n`;
+  }
+  return md;
+}
+
+/* ---- 백업/복원(메타, 순수) ---- */
+function buildBackupMeta({cats, settings, ai, learnedRules, now = Date.now()}) {
+  const aiOut = ai ? {...ai} : null;
+  if (aiOut) delete aiOut.key; // API 키는 localStorage에만 — 백업에 넣지 않는다
+  return {
+    app: 'scraps', v: 2, catsVersion: CATS_VERSION, at: now,
+    cats: (cats || []).map(c => ({...c, subs: Array.isArray(c.subs) ? c.subs.map(s => ({...s})) : c.subs})),
+    settings: {...(settings || {})},
+    ai: aiOut,
+    learnedRules: (learnedRules || []).map(r => ({...r})),
+  };
+}
+function parseBackupData(data) {
+  if (!data || data.app !== 'scraps' || !Array.isArray(data.items)) throw new Error('형식');
+  const items = [];
+  for (const raw of data.items) {
+    if (!raw || !raw.id) continue;
+    const {img, thumb, ...it} = raw;
+    items.push(normalizeItem(it));
+  }
+  let ai = null;
+  if (data.ai && typeof data.ai === 'object') { const a = {...data.ai}; delete a.key; ai = a; }
+  return {
+    version: data.v || 1,
+    items,
+    cats: Array.isArray(data.cats) && data.cats.length ? data.cats : null,
+    settings: data.settings && typeof data.settings === 'object' ? data.settings : null,
+    ai,
+    learnedRules: Array.isArray(data.learnedRules) ? data.learnedRules.filter(r => r && r.toCat) : [],
+  };
+}
+function applyBackupMeta(current, parsed) {
+  const cur = current || {};
+  const next = {
+    cats: cur.cats,
+    settings: {...(cur.settings || {})},
+    ai: {...(cur.ai || {})},
+    learnedRules: Array.isArray(cur.learnedRules) ? cur.learnedRules.slice() : [],
+  };
+  if (parsed.cats) next.cats = migrateCats(parsed.cats).cats;
+  if (parsed.settings) {
+    for (const k of ['daily', 'order', 'snooze', 'ocr']) if (parsed.settings[k] !== undefined) next.settings[k] = parsed.settings[k];
+  }
+  if (parsed.ai) { const {key, ...rest} = parsed.ai; next.ai = {...next.ai, ...rest}; } // 기기의 API 키는 유지
+  if (parsed.learnedRules && parsed.learnedRules.length) next.learnedRules = mergeLearnedRules(next.learnedRules, parsed.learnedRules);
+  return next;
+}
+// ===== CLASSIFY ENGINE v2 END =====
 
 /* ================= 작은 유틸 ================= */
 const $ = s => document.querySelector(s);
@@ -393,9 +1415,10 @@ const DB = {
 const S = {
   items: [],            // 메타데이터 전체 (이미지는 blobs 스토어)
   cats: [],
+  learnedRules: [],     // 사용자가 직접 고친 분류를 기억한 규칙 (IndexedDB meta.learnedRules)
   view: 'home',
   queue: [], qi: 0, qFilter: null, undo: [],
-  lib: {status: 'kept', cat: 'all', q: ''},
+  lib: {status: 'kept', cat: 'all', sub: 'all', tag: 'all', q: '', mode: lsGet('libMode', 'grid')},
   ocr: {running: false, paused: false, worker: null, done: 0, total: 0},
   urlCache: new Map(),
 };
@@ -404,6 +1427,107 @@ const saveSettings = () => lsSet('settings', settings);
 const catById = id => S.cats.find(c => c.id === id) || UNCAT;
 const allCats = () => [...S.cats, UNCAT];
 const saveItem = it => DB.put('items', it);
+
+/* AI 보조 설정(선택) · 통계 — API 키는 localStorage에만, 백업·DB에 넣지 않는다 */
+const AI_DEFAULTS = {enabled: false, provider: 'gemini', key: '', model: 'gemini-2.0-flash', endpoint: 'https://api.openai.com/v1/chat/completions'};
+let ai = Object.assign({}, AI_DEFAULTS, lsGet('ai', {}));
+const saveAI = () => lsSet('ai', ai);
+let aiStats = Object.assign({calls: 0, saved: 0, tokens: 0, errors: 0}, lsGet('aiStats', {}));
+const saveAIStats = () => lsSet('aiStats', aiStats);
+const aiReady = () => !!(ai.enabled && ai.key);
+
+async function saveLearned() { try { await DB.put('meta', S.learnedRules, 'learnedRules'); } catch (e) { console.warn(e); } }
+// 직접 고친 분류·세부를 학습 규칙으로 기억(스크랩은 절대 지우지 않음)
+async function recordLearned(it, prev) {
+  if (!it || !prev) return;
+  if (prev.cat === it.cat && (prev.subcat || '') === (it.subcat || '')) return;
+  const res = makeLearnedRule({item: it, fromCat: prev.cat, fromSub: prev.subcat || '', toCat: it.cat, toSub: it.subcat || '', learnedRules: S.learnedRules});
+  if (res.changed) { S.learnedRules = res.rules; await saveLearned(); }
+}
+// 분류/세부를 사용자가 직접 변경 → 확정 + 학습
+async function setItemCategory(it, newCat, newSub) {
+  const prev = {cat: it.cat || 'etc', subcat: it.subcat || ''};
+  let sub;
+  if (newSub !== undefined) sub = newSub || '';
+  else if (prev.cat === newCat) sub = it.subcat || '';
+  else {
+    const def = catById(newCat);
+    const raw = ((it.text || '') + '\n' + (it.memo || '')).toLowerCase();
+    const compact = raw.replace(/\s+/g, '');
+    sub = def && def.subs && def.subs.length ? pickSubcat(def, raw, compact).sub : '';
+  }
+  applyManualCategory(it, newCat, sub, allCats());
+  await saveItem(it);
+  await recordLearned(it, prev);
+  return prev;
+}
+async function setItemTags(it, rawTags) {
+  const before = Array.isArray(it.tags) ? it.tags.slice() : [];
+  it.tags = normalizeTags(rawTags);
+  it.autoTags = (Array.isArray(it.autoTags) ? it.autoTags : []).filter(t => it.tags.includes(t));
+  await saveItem(it);
+  // 사용자가 새로 붙인 태그도 학습 규칙에 기억(현재 분류 유지 + 같은 내용에 태그 재사용)
+  const added = it.tags.filter(t => !before.includes(t) && !it.autoTags.includes(t));
+  if (added.length && it.cat) {
+    const res = makeLearnedRule({item: it, fromCat: it.cat, toCat: it.cat, toSub: it.subcat || '', toTags: added, learnedRules: S.learnedRules});
+    if (res.changed) { S.learnedRules = res.rules; await saveLearned(); if (S.view === 'set') renderSettings(); }
+  }
+}
+
+/* AI 2단계 큐(동시 호출 1개) */
+let aiBusy = false; const aiQueue = [];
+function queueAI(it) {
+  if (!aiReady() || !it || it.catManual) return;
+  if (aiQueue.some(x => x.id === it.id)) return;
+  aiQueue.push(it);
+  runAIQueue();
+}
+async function runAIQueue() {
+  if (aiBusy) return;
+  aiBusy = true;
+  while (aiQueue.length) {
+    const ref = aiQueue.shift();
+    const it = S.items.find(x => x.id === ref.id);
+    if (!it || it.catManual || !aiReady() || it.ocr === 'pending') continue;
+    try { await aiClassifyItem(it); } catch (e) { console.warn(e); }
+  }
+  aiBusy = false;
+}
+async function aiClassifyItem(it) {
+  if (!aiReady()) return false;
+  const cats = allCats();
+  const base = classifyItem(it, cats, S.learnedRules);
+  if (!isAmbiguousResult(base)) return false;
+  if (!(it.text || it.memo)) return false;
+  const existingTags = collectAllTags(S.items, it.id);
+  const prompt = buildClassifyPrompt({it, cats, existingTags});
+  const req = buildAIClassifyRequest(ai, prompt);
+  if (!req) return false;
+  try {
+    const res = await fetch(req.url, req.init);
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((data && data.error && (data.error.message || data.error)) || ('HTTP ' + res.status));
+    const parsed = parseAIHttpResponse(ai.provider, data);
+    aiStats.calls++; aiStats.tokens += parsed.tokens || 0; saveAIStats();
+    const out = parseAIResponse(parsed.text, cats, existingTags);
+    if (!out.ok) throw new Error(out.error || '응답 형식 오류');
+    it.aiError = '';
+    applyClassifyResult(it, aiResultToClassify(it, out, base));
+    await saveItem(it);
+    if (S.view === 'triage' && S.queue[S.qi] === it.id) renderTriage();
+    if (S.view === 'lib') renderLib();
+    if (S.view === 'set') renderSettings();
+    renderHome();
+    return true;
+  } catch (e) {
+    aiStats.errors = (aiStats.errors || 0) + 1; saveAIStats();
+    console.warn('AI 분류 실패', e);
+    it.aiError = e.message || String(e);
+    await saveItem(it);
+    if (S.view === 'set') renderSettings();
+    return false;
+  }
+}
 
 async function thumbURL(id, kind = 'thumb') {
   const key = id + ':' + kind;
@@ -508,47 +1632,25 @@ function parseName(name) {
   return out;
 }
 
-/* ================= 분류 ================= */
-const isAscii = s => /^[\x00-\x7f]+$/.test(s);
-const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function classify(it) {
-  const raw = ((it.text || '') + ' ' + (it.app || '') + ' ' + (it.name || '')).toLowerCase();
-  const tight = raw.replace(/\s+/g, '');
-  const scores = {};
-  for (const c of S.cats) {
-    let sc = 0;
-    for (let k of (c.kw || '').split(',')) {
-      k = k.trim().toLowerCase(); if (!k) continue;
-      let n = 0;
-      if (isAscii(k)) {
-        const re = new RegExp('(^|[^a-z0-9])' + reEsc(k) + '(?=$|[^a-z0-9])', 'g');
-        n = (raw.match(re) || []).length;
-      } else {
-        const kt = k.replace(/\s+/g, ''); let p = 0;
-        while ((p = tight.indexOf(kt, p)) !== -1) { n++; p += kt.length; if (n > 5) break; }
-      }
-      if (n) sc += 1 + Math.min(n - 1, 4) * 0.4;
-    }
-    scores[c.id] = sc;
-  }
-  const prices = (raw.match(/\d{1,3}(,\d{3})+\s?원|₩\s?\d/g) || []).length;
-  if (scores.shop !== undefined) scores.shop += Math.min(prices, 3);
-  const app = (it.app || '').toLowerCase();
-  for (const k in APP_HINT) if (app.includes(k) && scores[APP_HINT[k]] !== undefined) scores[APP_HINT[k]] += 3;
-  const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-  const [top, second] = ranked;
-  if (!top || top[1] < 2) return {cat: 'etc', conf: 0};
-  const conf = top[1] / (top[1] + (second ? second[1] : 0));
-  return {cat: top[0], conf: Math.round(conf * 100) / 100};
-}
+/* ================= 분류(앱 연결) ================= */
 function extractLinks(text) {
   const t = (text || '').replace(/\s*\n\s*/g, ' ');
   const urls = t.match(/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[a-z0-9-]+\.(?:com|co\.kr|kr|net|org|io|me|ly)(?:\/[^\s<>"']*)?)/gi) || [];
   return [...new Set(urls.map(u => u.replace(/[),.。]+$/, '')))].slice(0, 4);
 }
+// 규칙(1단계) 분류 → 필요하면 AI(2단계) 큐로, 낮음이면 분류확인(3단계)
 function applyClassify(it) {
-  if (it.catManual) return;
-  const r = classify(it); it.cat = r.cat; it.conf = r.conf;
+  if (it.catManual) return null;
+  const r = classifyItem(it, allCats(), S.learnedRules);
+  applyClassifyResult(it, r);
+  if ((it.text || it.memo) && r.method !== 'ai') { aiStats.saved++; saveAIStats(); }
+  return r;
+}
+// 규칙으로 애매하면(보통·낮음) AI 설정이 켜져 있을 때만 2단계 호출
+function applyClassifyFull(it) {
+  const r = applyClassify(it);
+  if (r && aiReady() && isAmbiguousResult(r) && (it.text || it.memo)) queueAI(it);
+  return r;
 }
 
 /* ================= 가져오기 ================= */
@@ -569,11 +1671,12 @@ async function importFiles(files) {
       const it = {
         id: uid(), name: f.name, size: f.size, w: p.w, h: p.h,
         takenAt: pn.time || f.lastModified || Date.now(), addedAt: Date.now(), app: pn.app,
-        status: 'inbox', cat: 'etc', conf: 0, catManual: false, text: '', urls: [],
+        status: 'inbox', cat: 'etc', subcat: '', conf: 0, catManual: false, text: '', urls: [],
+        catConfLevel: '낮음', catReason: '', tags: [], autoTags: [], candidates: [], catMethod: '',
         ocr: procErr ? 'error' : settings.ocr ? 'pending' : 'skip', ocrErr: procErr,
         hash: p.hash, dupOf: null, memo: '', snoozeUntil: 0, galleryDeleted: false,
       };
-      applyClassify(it);
+      applyClassifyFull(it);
       await DB.put('blobs', {img: p.img, thumb: p.thumb}, it.id);
       await saveItem(it); S.items.push(it); sigs.add(f.name + '|' + f.size); added++;
       if (procErr) rawKept++;
@@ -662,7 +1765,7 @@ async function runOCR() {
       if (text !== null) {
         it.text = text; it.urls = extractLinks(text); it.ocr = 'done'; it.ocrErr = '';
       } else { it.ocr = 'error'; it.ocrErr = err; }
-      applyClassify(it); await saveItem(it); S.ocr.done++;
+      applyClassifyFull(it); await saveItem(it); S.ocr.done++;
       if (S.ocr.done % 3 === 0) renderHome();
       if (S.view === 'triage' && S.queue[S.qi] === it.id) renderTriage();
     }
@@ -733,6 +1836,15 @@ function renderHome() {
   $('#cat-chips').innerHTML = allCats().filter(c => counts[c.id]).sort((a, b) => counts[b.id] - counts[a.id])
     .map(c => `<button class="chip" data-cat="${c.id}"><span>${c.emoji}</span>${esc(c.name)}<span class="n">${counts[c.id]}</span></button>`).join('');
 
+  // 분류 확인 필요(확신도 낮음)
+  const rv = reviewList();
+  $('#review-card').classList.toggle('hidden', !rv.length);
+  if (rv.length) {
+    const cats = {}; rv.forEach(i => { cats[i.cat || 'etc'] = (cats[i.cat || 'etc'] || 0) + 1; });
+    const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${catById(id).name} ${n}`).join(' · ');
+    $('#review-sub').textContent = `확신도 낮은 ${rv.length}장 — ${top}`;
+  }
+
   // 갤러리 삭제 대상
   const g = galleryList();
   $('#gallery-card').classList.toggle('hidden', !g.length);
@@ -744,9 +1856,10 @@ function renderHome() {
   $('#dup-sub').textContent = `거의 같은 사진 ${dups.length}장 (먼저 가져온 1장은 남깁니다)`;
 
   const kept = S.items.filter(i => i.status === 'kept').length;
-  $('#subline').textContent = total ? `보관 ${kept} · 미정리 ${inbox.length} · 정리 끝 ${total - inbox.length - kept}` : '저장만 하고 안 보는 스크린샷, 하루 10장씩 비우기';
+  $('#subline').textContent = total ? `보관 ${kept} · 미정리 ${inbox.length} · 정리 끝 ${total - inbox.length - kept}` + (rv.length ? ` · 확인 필요 ${rv.length}` : '') : '저장만 하고 안 보는 스크린샷, 하루 10장씩 비우기';
   renderOCR();
 }
+const reviewList = () => S.items.filter(needsReviewItem);
 const dupList = () => S.items.filter(i => i.dupOf && i.status === 'inbox' && i.ocr !== 'pending');
 const galleryList = () => S.items.filter(i => (i.status === 'trash' || i.status === 'done') && !i.galleryDeleted)
   .sort((a, b) => a.takenAt - b.takenAt);
@@ -783,8 +1896,17 @@ async function renderTriage() {
   }
   const it = S.items.find(i => i.id === S.queue[idx]);
   if (!it || it.status !== 'inbox') { S.qi++; return renderTriage(); }
+  normalizeItem(it);
   const url = await thumbURL(it.id, 'img');
-  const c = catById(it.cat);
+  const def = catById(it.cat);
+  const lvl = CONF_LEVELS.includes(it.catConfLevel) ? it.catConfLevel : legacyConfLevel(it.conf);
+  const lvlCls = lvl === CONF_HIGH ? 'good' : lvl === CONF_MID ? 'mid' : 'low';
+  const subs = Array.isArray(def.subs) ? def.subs : [];
+  const subsHtml = subs.length ? `<div class="chips scroll sub" id="tri-subs">${subs.map(s => `<button class="chip sub ${s.name === it.subcat ? 'on' : ''}" data-setsub="${esc(s.name)}">${esc(s.name)}</button>`).join('')}</div>` : '';
+  const cands = (it.candidates || []).filter(c => c && c.cat && c.cat !== it.cat);
+  const candsHtml = (lvl === CONF_LOW && cands.length) ? `<div class="cands"><span class="small muted">다른 후보:</span>${cands.map(c => `<button class="chip tiny" data-setcat="${c.cat}">${catById(c.cat).emoji} ${esc(catById(c.cat).name)}${c.subcat ? ' · ' + esc(c.subcat) : ''}</button>`).join('')}</div>` : '';
+  const allTags = collectAllTags(S.items, it.id);
+  const sug = suggestTagsForItem(it, allTags).filter(t => !(it.tags || []).includes(t));
   stage.innerHTML = `
   <div class="tri-card" id="tri-card">
     <div class="swipe-hint l" id="hint-l">삭제</div><div class="swipe-hint r" id="hint-r">보관</div>
@@ -796,9 +1918,22 @@ async function renderTriage() {
         ${it.dupOf && it.ocr !== 'pending' ? '<span class="badge warn">중복 의심</span>' : ''}
         ${it.ocr === 'pending' ? '<span class="badge">글자 인식 대기</span>' : ''}
         ${it.ocr === 'error' ? `<span class="badge warn">글자 인식 실패</span><button class="btn sm" style="height:24px;font-size:12px" data-reocr="${it.id}">다시 읽기</button>` : ''}
-        ${!it.catManual && it.cat !== 'etc' ? `<span class="badge auto">자동 분류 ${Math.round(it.conf * 100)}%</span>` : ''}
+        <span class="badge ${lvlCls}">확신도 ${esc(lvl)}</span>
+        ${it.catMethod === 'ai' ? '<span class="badge ai">AI 분류</span>' : it.catManual ? '<span class="badge manual">직접 선택</span>' : ''}
+        ${(it.tags || []).includes(REVIEW_TAG) ? '<span class="badge low">확인 필요</span>' : ''}
       </div>
+      <div class="small muted" style="margin-bottom:6px">분류 — 누르면 바로 변경되고, 바꾼 기준은 기억됩니다</div>
       <div class="chips scroll" id="tri-cats">${allCats().map(x => `<button class="chip ${x.id === it.cat ? 'on' : ''}" data-setcat="${x.id}"><span>${x.emoji}</span>${esc(x.name)}</button>`).join('')}</div>
+      ${subsHtml}
+      <div class="small muted" style="margin-top:8px">이유: ${esc(it.catReason || '—')}</div>
+      ${candsHtml}
+      <details class="tri-more" id="tri-more">
+        <summary class="small muted">태그 · 확신도 · 이유 편집 ▾</summary>
+        <div class="field"><label>태그 (쉼표로 구분)</label><input id="tri-tags" value="${esc((it.tags || []).join(', '))}" placeholder="예: 쿠폰, 선케어"></div>
+        ${sug.length ? `<div class="tag-sug">${sug.slice(0, 8).map(t => `<button class="chip tiny" data-addtag="${esc(t)}">＋ ${esc(t)}</button>`).join('')}</div>` : ''}
+        <div class="field" style="margin-top:8px"><label>확신도</label><select id="tri-conf">${CONF_LEVELS.map(l => `<option value="${l}" ${l === lvl ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="field"><label>분류 이유 한 줄</label><input id="tri-reason" value="${esc(it.catReason || '')}"></div>
+      </details>
       ${it.urls && it.urls.length ? `<div class="links" style="margin-top:8px">${it.urls.map(u => `<a href="${esc(/^https?:/i.test(u) ? u : 'https://' + u)}" target="_blank" rel="noopener">🔗 ${esc(u)}</a>`).join('')}</div>` : ''}
       ${it.text ? `<div class="ocr-text">${esc(it.text.slice(0, 1200))}</div>` : ''}
       <input class="memo" id="tri-memo" placeholder="왜 저장했나요? 한 줄 메모 (선택)" value="${esc(it.memo)}">
@@ -806,14 +1941,46 @@ async function renderTriage() {
     </div>
   </div>`;
   $('#t-actions').classList.remove('hidden');
+  const tagsIn = $('#tri-tags');
+  if (tagsIn) tagsIn.onchange = async e => { await setItemTags(it, e.target.value); e.target.value = (it.tags || []).join(', '); renderHome(); };
+  const confSel = $('#tri-conf');
+  if (confSel) confSel.onchange = async e => { await setItemConfidence(it, e.target.value); };
+  const reasonIn = $('#tri-reason');
+  if (reasonIn) reasonIn.onchange = async e => { it.catReason = e.target.value.trim(); await saveItem(it); };
   bindSwipe($('#tri-card'));
+}
+// 확신도 직접 변경(높음으로 확정하면 수동 보호, 낮음이면 분류검토 태그)
+async function setItemConfidence(it, level) {
+  if (!CONF_LEVELS.includes(level)) return;
+  it.catConfLevel = level; it.conf = levelToNumeric(level);
+  if (level === CONF_LOW) {
+    it.catManual = false; // 낮음으로 내리면 ‘분류 확인 필요’에 다시 올라온다
+    if (!(it.tags || []).includes(REVIEW_TAG)) it.tags = normalizeTags([...(it.tags || []), REVIEW_TAG]);
+    if (!(it.autoTags || []).includes(REVIEW_TAG)) it.autoTags = normalizeTags([...(it.autoTags || []), REVIEW_TAG]);
+  } else {
+    it.tags = normalizeTags((it.tags || []).filter(t => t !== REVIEW_TAG));
+    it.autoTags = (it.autoTags || []).filter(t => t !== REVIEW_TAG);
+    if (level === CONF_HIGH) { it.catManual = true; if (it.catMethod !== 'ai') it.catMethod = 'manual'; it.candidates = []; }
+  }
+  await saveItem(it);
+  renderHome();
+  if (S.view === 'triage') renderTriage();
+  if (S.view === 'lib') renderLib();
+  if (S.view === 'set') renderSettings();
+}
+// 트리아지 카드에서 편집한 메모를 잃지 않고 다시 그리기
+function captureTriageMemo() {
+  const it = S.items.find(i => i.id === S.queue[S.qi]);
+  const m = $('#tri-memo');
+  if (it && m) it.memo = m.value.trim();
+  return it;
 }
 async function decide(action) {
   if (busy) return;
   const it = S.items.find(i => i.id === S.queue[S.qi]); if (!it) return;
   busy = true;
   const memo = $('#tri-memo'); if (memo) it.memo = memo.value.trim();
-  S.undo.push({id: it.id, prev: {status: it.status, snoozeUntil: it.snoozeUntil, memo: it.memo, cat: it.cat, catManual: it.catManual}, qi: S.qi});
+  S.undo.push({id: it.id, prev: {status: it.status, snoozeUntil: it.snoozeUntil, memo: it.memo, cat: it.cat, subcat: it.subcat, catManual: it.catManual, catConfLevel: it.catConfLevel, catReason: it.catReason, candidates: it.candidates, tags: it.tags, autoTags: it.autoTags, catMethod: it.catMethod}, qi: S.qi});
   if (action === 'later') it.snoozeUntil = Date.now() + settings.snooze * DAY;
   else { it.status = action; it.reviewedAt = Date.now(); }
   await saveItem(it);
@@ -832,7 +1999,7 @@ async function undoLast() {
 function bindSwipe(card) {
   let x0 = 0, y0 = 0, dx = 0, active = false, locked = null;
   card.addEventListener('pointerdown', e => {
-    if (e.target.closest('button,input,a,.chips,.ocr-text')) return;
+    if (e.target.closest('button,input,select,a,.chips,.ocr-text,.tri-more,summary')) return;
     active = true; locked = null; x0 = e.clientX; y0 = e.clientY; dx = 0;
   });
   card.addEventListener('pointermove', e => {
@@ -853,50 +2020,160 @@ function bindSwipe(card) {
 }
 
 /* ================= 화면: 보관함 ================= */
+function libBase() {
+  if (S.lib.status === 'review') return S.items.filter(needsReviewItem);
+  return S.items.filter(i => i.status === S.lib.status);
+}
+function libHaystack(i) {
+  const c = catById(i.cat);
+  return [i.text || '', i.memo || '', i.app || '', c.name, i.subcat || '', (i.tags || []).join(' '), i.catReason || ''].join(' ').toLowerCase();
+}
+function confBadgeHtml(level) {
+  const cls = level === CONF_HIGH ? 'good' : level === CONF_MID ? 'mid' : 'low';
+  return `<span class="badge ${cls}">확신도 ${esc(level)}</span>`;
+}
+function renderLibText(list, qq) {
+  const box = $('#l-text');
+  if (!list.length) { box.innerHTML = `<div class="muted small" style="padding:30px 0;text-align:center">${qq ? '검색 결과가 없습니다' : '비어 있습니다'}</div>`; return; }
+  box.innerHTML = list.map(i => {
+    const lvl = CONF_LEVELS.includes(i.catConfLevel) ? i.catConfLevel : legacyConfLevel(i.conf);
+    const c = catById(i.cat);
+    const tags = (i.tags || []).map(t => `<span class="tc-tag">#${esc(t)}</span>`).join('');
+    const text = i.text || '';
+    const longText = text.length > 180 || text.split('\n').length > 4;
+    const urls = (i.urls || []).map(u => `<a href="${esc(/^https?:/i.test(u) ? u : 'https://' + u)}" target="_blank" rel="noopener">🔗 ${esc(u)}</a>`).join('');
+    return `<article class="text-card" data-open="${i.id}">
+      <div class="tc-head"><span class="tc-cat">${c.emoji} ${esc(c.name)}${i.subcat ? ' · ' + esc(i.subcat) : ''}</span>${confBadgeHtml(lvl)}</div>
+      <div class="small muted">${fmtDate(i.takenAt)}${i.app ? ' · 📱 ' + esc(i.app) : ''}${i.catMethod === 'ai' ? ' · AI 분류' : i.catManual ? ' · 직접 선택' : ''}</div>
+      ${i.memo ? `<div class="tc-memo">${esc(i.memo)}</div>` : ''}
+      <div class="tc-reason">이유: ${esc(i.catReason || '아직 기록 없음')}</div>
+      ${tags ? `<div class="tc-tags">${tags}</div>` : ''}
+      ${urls ? `<div class="tc-links">${urls}</div>` : ''}
+      ${text ? `<div class="tc-text ${longText ? '' : 'expanded'}" data-ttext="${i.id}">${esc(text)}</div>` : '<div class="small muted" style="margin-top:8px">글자 없음</div>'}
+      <div class="tc-actions">
+        <button class="btn sm" data-open="${i.id}">열기</button>
+        ${text ? `<button class="btn sm" data-copytext="${i.id}">글자 복사</button>` : ''}
+        ${longText ? `<button class="btn sm" data-expand="${i.id}">펼치기</button>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+}
 async function renderLib() {
-  const {status, cat, q} = S.lib;
+  const {status, q} = S.lib;
   $$('#l-seg button').forEach(b => b.classList.toggle('on', b.dataset.s === status));
-  const base = S.items.filter(i => i.status === status);
-  const counts = {}; base.forEach(i => counts[i.cat] = (counts[i.cat] || 0) + 1);
+  $$('#l-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === S.lib.mode));
+  const base = libBase();
+  // 분류 칩
+  const counts = {}; base.forEach(i => { const c = i.cat || 'etc'; counts[c] = (counts[c] || 0) + 1; });
+  if (S.lib.cat !== 'all' && !counts[S.lib.cat]) { S.lib.cat = 'all'; S.lib.sub = 'all'; }
+  const cat = S.lib.cat;
   $('#l-cats').innerHTML = `<button class="chip ${cat === 'all' ? 'on' : ''}" data-lcat="all">전체<span class="n">${base.length}</span></button>` +
-    allCats().filter(c => counts[c.id]).map(c => `<button class="chip ${cat === c.id ? 'on' : ''}" data-lcat="${c.id}"><span>${c.emoji}</span>${esc(c.name)}<span class="n">${counts[c.id]}</span></button>`).join('');
+    allCats().filter(c => counts[c.id]).sort((a, b) => counts[b.id] - counts[a.id]).map(c => `<button class="chip ${cat === c.id ? 'on' : ''}" data-lcat="${c.id}"><span>${c.emoji}</span>${esc(c.name)}<span class="n">${counts[c.id]}</span></button>`).join('');
+  // 세부 분류 칩(분류 선택 시)
+  const subBox = $('#l-subs');
+  let subCounts = null;
+  if (cat !== 'all') {
+    const def = catById(cat);
+    const subs = Array.isArray(def.subs) ? def.subs : [];
+    if (subs.length) {
+      const inCat = base.filter(i => (i.cat || 'etc') === cat);
+      subCounts = {}; inCat.forEach(i => { const s = i.subcat || '__none'; subCounts[s] = (subCounts[s] || 0) + 1; });
+      if (S.lib.sub !== 'all' && !subCounts[S.lib.sub]) S.lib.sub = 'all';
+      subBox.classList.remove('hidden');
+      subBox.innerHTML = `<button class="chip sub ${S.lib.sub === 'all' ? 'on' : ''}" data-lsub="all">세부 전체<span class="n">${inCat.length}</span></button>` +
+        subs.filter(s => subCounts[s.name]).map(s => `<button class="chip sub ${S.lib.sub === s.name ? 'on' : ''}" data-lsub="${esc(s.name)}">${esc(s.name)}<span class="n">${subCounts[s.name]}</span></button>`).join('') +
+        (subCounts.__none ? `<button class="chip sub ${S.lib.sub === '__none' ? 'on' : ''}" data-lsub="__none">세부 없음<span class="n">${subCounts.__none}</span></button>` : '');
+    } else { S.lib.sub = 'all'; subBox.classList.add('hidden'); subBox.innerHTML = ''; }
+  } else { S.lib.sub = 'all'; subBox.classList.add('hidden'); subBox.innerHTML = ''; }
+  // 태그 칩
+  const sub = S.lib.sub;
+  let byCat = base.filter(i => cat === 'all' || (i.cat || 'etc') === cat);
+  if (cat !== 'all' && sub !== 'all') byCat = byCat.filter(i => (i.subcat || '') === (sub === '__none' ? '' : sub));
+  const tagCounts = {}; byCat.forEach(i => (i.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+  const tagList = Object.entries(tagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+  if (S.lib.tag !== 'all' && !tagCounts[S.lib.tag]) S.lib.tag = 'all';
+  const tag = S.lib.tag;
+  const tagBox = $('#l-tags');
+  if (tagList.length) {
+    tagBox.classList.remove('hidden');
+    tagBox.innerHTML = `<button class="chip tag ${tag === 'all' ? 'on' : ''}" data-ltag="all">태그 전체</button>` +
+      tagList.slice(0, 30).map(([t, n]) => `<button class="chip tag ${tag === t ? 'on' : ''}" data-ltag="${esc(t)}">#${esc(t)}<span class="n">${n}</span></button>`).join('');
+  } else { S.lib.tag = 'all'; tagBox.classList.add('hidden'); tagBox.innerHTML = ''; }
+  // 검색·필터
   const qq = q.trim().toLowerCase(), qt = qq.replace(/\s+/g, '');
-  let list = base.filter(i => cat === 'all' || i.cat === cat);
-  if (qq) list = list.filter(i => {
-    const hay = ((i.text || '') + ' ' + (i.memo || '') + ' ' + (i.app || '') + ' ' + catById(i.cat).name).toLowerCase();
-    return hay.includes(qq) || hay.replace(/\s+/g, '').includes(qt);
-  });
+  let list = byCat.filter(i => tag === 'all' || (i.tags || []).includes(tag));
+  if (qq) list = list.filter(i => { const hay = libHaystack(i); return hay.includes(qq) || hay.replace(/\s+/g, '').includes(qt); });
   list.sort((a, b) => b.takenAt - a.takenAt);
   S.lib.list = list;
-  $('#l-count').textContent = `${list.length}장`;
-  const grid = $('#l-grid');
+  $('#l-count').textContent = `${list.length}장` + (qq ? ` · ‘${q.trim()}’ 검색` : '') + (status === 'review' ? ' · 확신도 낮음' : '');
+  $('#btn-copy-results').textContent = qq ? '검색 결과 텍스트 복사' : '결과 텍스트 복사';
+  $('#l-copy-note').textContent = qq
+    ? `‘${q.trim()}’ 결과를 글로 복사합니다. Max에게 붙여넣거나 Google Drive ‘스크랩_수신함’에 저장하면 이어서 정리해 드려요. 사진은 전송되지 않습니다.`
+    : '현재 목록을 글로 복사합니다. Max에게 붙여넣거나 Google Drive ‘스크랩_수신함’에 저장하면 이어서 정리해 드려요. 사진은 전송되지 않습니다.';
+  const grid = $('#l-grid'), textBox = $('#l-text');
+  const isText = S.lib.mode === 'text';
+  grid.classList.toggle('hidden', isText);
+  textBox.classList.toggle('hidden', !isText);
+  if (isText) { grid.innerHTML = ''; renderLibText(list, qq); return; }
+  textBox.innerHTML = '';
   if (!list.length) { grid.innerHTML = `<div class="muted small" style="grid-column:1/-1;padding:30px 0;text-align:center">${qq ? '검색 결과가 없습니다' : '비어 있습니다'}</div>`; return; }
-  grid.innerHTML = list.map(i => `<button class="tile" data-open="${i.id}"><img alt="" data-tid="${i.id}"><span class="tag">${catById(i.cat).emoji} ${esc(i.memo || catById(i.cat).name)}</span></button>`).join('');
+  grid.innerHTML = list.map(i => {
+    const lvl = i.catConfLevel || legacyConfLevel(i.conf);
+    const c = catById(i.cat);
+    const label = i.memo || (i.subcat ? i.subcat : c.name);
+    return `<button class="tile" data-open="${i.id}"><img alt="" data-tid="${i.id}"><span class="tag">${c.emoji} ${esc(label)}${lvl === CONF_LOW ? ' ⚠️' : ''}</span></button>`;
+  }).join('');
   for (const img of grid.querySelectorAll('img[data-tid]')) thumbURL(img.dataset.tid).then(u => { img.src = u; });
 }
 async function openDetail(id) {
   const it = S.items.find(i => i.id === id); if (!it) return;
+  normalizeItem(it);
   const url = await thumbURL(id, 'img');
   const st = {inbox: '미정리', kept: '보관', done: '실행완료', trash: '삭제함'};
+  const def = catById(it.cat);
+  const subs = Array.isArray(def.subs) ? def.subs : [];
+  const lvl = CONF_LEVELS.includes(it.catConfLevel) ? it.catConfLevel : legacyConfLevel(it.conf);
+  const cands = (it.candidates || []).filter(c => c && c.cat && c.cat !== it.cat);
+  const allTags = collectAllTags(S.items, it.id);
+  const sug = suggestTagsForItem(it, allTags).filter(t => !(it.tags || []).includes(t));
   sheet(`
     <img class="full" src="${url}" alt="" data-zoom="${id}">
-    <div class="meta" style="margin-top:10px"><span>📅 ${fmtDT(it.takenAt)}</span>${it.app ? `<span>📱 ${esc(it.app)}</span>` : ''}<span class="badge">${st[it.status]}</span></div>
+    <div class="meta" style="margin-top:10px"><span>📅 ${fmtDT(it.takenAt)}</span>${it.app ? `<span>📱 ${esc(it.app)}</span>` : ''}<span class="badge">${st[it.status] || it.status}</span>${confBadgeHtml(lvl)}${it.catMethod === 'ai' ? '<span class="badge ai">AI 분류</span>' : it.catManual ? '<span class="badge manual">직접 선택</span>' : ''}</div>
     <div class="field"><label>분류</label><select id="d-cat">${allCats().map(c => `<option value="${c.id}" ${c.id === it.cat ? 'selected' : ''}>${c.emoji} ${esc(c.name)}</option>`).join('')}</select></div>
-    <div class="field"><label>메모</label><input id="d-memo" value="${esc(it.memo)}" placeholder="한 줄 메모"></div>
+    <div class="field"><label>세부 분류</label><select id="d-sub" ${subs.length ? '' : 'disabled'}><option value="">${subs.length ? '(세부 없음)' : '세부 분류 없음'}</option>${subs.map(s => `<option value="${esc(s.name)}" ${s.name === it.subcat ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>태그 (쉼표로 구분)</label><input id="d-tags" value="${esc((it.tags || []).join(', '))}" placeholder="예: 쿠폰, 선케어">
+      ${sug.length ? `<div class="tag-sug">${sug.slice(0, 10).map(t => `<button class="btn sm" data-daddtag="${esc(t)}">＋ ${esc(t)}</button>`).join('')}</div>` : ''}
+      <div class="small muted">다른 스크랩에 있는 태그를 눌러 그대로 재사용할 수 있어요.</div></div>
+    <div class="field"><label>확신도</label><select id="d-conf">${CONF_LEVELS.map(l => `<option value="${l}" ${l === lvl ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label>분류 이유 한 줄</label><input id="d-reason" value="${esc(it.catReason || '')}"></div>
+    ${cands.length ? `<div class="cands"><span class="small muted">다른 후보:</span>${cands.map(c => `<button class="btn sm" data-dcand="${c.cat}" data-dcandsub="${esc(c.subcat || '')}">${catById(c.cat).emoji} ${esc(catById(c.cat).name)}${c.subcat ? ' · ' + esc(c.subcat) : ''}</button>`).join('')}</div>` : ''}
+    <div class="field" style="margin-top:12px"><label>메모</label><input id="d-memo" value="${esc(it.memo || '')}" placeholder="한 줄 메모"></div>
     ${it.urls && it.urls.length ? `<div class="links">${it.urls.map(u => `<a href="${esc(/^https?:/i.test(u) ? u : 'https://' + u)}" target="_blank" rel="noopener">🔗 ${esc(u)}</a>`).join('')}</div>` : ''}
     <div class="row between" style="margin-top:10px"><span class="small muted">글자 ${it.ocr === 'error' ? '· <span style="color:var(--warn)">자동 인식 실패</span>' : it.ocr === 'pending' ? '· 인식 대기 중' : '(직접 고칠 수 있음)'}</span>
       <div class="row" style="gap:6px"><button class="btn sm" data-reocr="${id}">다시 읽기</button><button class="btn sm" id="d-copy">복사</button></div></div>
     ${it.ocr === 'error' && it.ocrErr ? `<div class="small muted" style="margin-top:4px">사유: ${esc(it.ocrErr)}</div>` : ''}
+    ${it.aiError ? `<div class="small muted" style="margin-top:4px;color:var(--warn)">AI 분류 실패: ${esc(it.aiError)}</div>` : ''}
     <textarea class="memo" id="d-text" rows="6" style="font-size:14px;-webkit-user-select:text;user-select:text" placeholder="여기에 글자를 붙여넣거나 입력하세요. (아이폰은 위 사진을 길게 눌러 '텍스트 복사'도 가능)">${esc(it.text)}</textarea>
     <div class="row wrap" style="gap:8px;margin-top:14px">
       ${['kept', 'done', 'inbox', 'trash'].filter(s => s !== it.status).map(s => `<button class="btn sm ${s === 'trash' ? 'danger' : ''}" data-dstat="${s}">${st[s]}으로</button>`).join('')}
       ${it.status === 'trash' ? '<button class="btn sm danger" id="d-wipe">완전 삭제</button>' : ''}
     </div>`);
   const persist = async () => { await saveItem(it); renderLib(); renderHome(); };
-  $('#d-cat').onchange = e => { it.cat = e.target.value; it.catManual = true; persist(); };
+  const refresh = () => { renderHome(); if (S.view === 'lib') renderLib(); openDetail(id); };
+  $('#d-cat').onchange = async e => { await setItemCategory(it, e.target.value); refresh(); };
+  $('#d-sub').onchange = async e => { await setItemCategory(it, it.cat, e.target.value); refresh(); };
+  $('#d-conf').onchange = async e => { await setItemConfidence(it, e.target.value); refresh(); };
+  $('#d-reason').onchange = async e => { it.catReason = e.target.value.trim(); persist(); };
+  $('#d-tags').onchange = async e => { await setItemTags(it, e.target.value); e.target.value = (it.tags || []).join(', '); persist(); };
+  $$('[data-daddtag]').forEach(b => b.onclick = async () => { await setItemTags(it, [...($('#d-tags').value || '').split(','), b.dataset.daddtag]); refresh(); });
+  $$('[data-dcand]').forEach(b => b.onclick = async () => { await setItemCategory(it, b.dataset.dcand, b.dataset.dcandsub || ''); refresh(); });
   $('#d-memo').onchange = e => { it.memo = e.target.value.trim(); persist(); };
   $('#d-copy').onclick = () => copyText($('#d-text').value);
-  $('#d-text').onchange = e => { it.text = e.target.value.trim(); it.urls = extractLinks(it.text); if (it.text && it.ocr !== 'pending') { it.ocr = 'done'; it.ocrErr = ''; } applyClassify(it); $('#d-cat').value = it.cat; persist(); };
+  $('#d-text').onchange = e => {
+    it.text = e.target.value.trim(); it.urls = extractLinks(it.text);
+    if (it.text && it.ocr !== 'pending') { it.ocr = 'done'; it.ocrErr = ''; }
+    applyClassifyFull(it); persist(); refresh();
+  };
   $$('[data-dstat]').forEach(b => b.onclick = async () => { it.status = b.dataset.dstat; it.snoozeUntil = 0; await persist(); closeSheet(); toast(`${st[it.status]}으로 옮김`); });
   const w = $('#d-wipe'); if (w) w.onclick = async () => { if (!confirm('앱에서 완전히 지울까요? (갤러리 원본은 그대로)')) return; await wipe([it]); closeSheet(); };
 }
@@ -909,18 +2186,18 @@ async function wipe(list) {
 function exportMarkdown() {
   const list = S.lib.list || [];
   if (!list.length) return toast('내보낼 항목이 없습니다');
-  const byCat = {};
-  list.forEach(i => (byCat[i.cat] = byCat[i.cat] || []).push(i));
-  let md = `# 스크랩 정리함 내보내기 (${fmtDate(Date.now())})\n`;
-  for (const cid in byCat) {
-    const c = catById(cid); md += `\n## ${c.emoji} ${c.name}\n`;
-    for (const i of byCat[cid]) {
-      md += `\n### ${fmtDate(i.takenAt)}${i.memo ? ' — ' + i.memo : ''}\n`;
-      if (i.urls && i.urls.length) md += i.urls.map(u => `- ${u}`).join('\n') + '\n';
-      if (i.text) md += '\n' + i.text.split('\n').map(l => '> ' + l).join('\n') + '\n';
-    }
-  }
+  const q = (S.lib.q || '').trim();
+  const md = buildMarkdownExport(list, allCats(), {date: Date.now(), title: '스크랩 정리함 내보내기', query: q});
   download(`scraps-${fmtDate(Date.now()).replace(/\./g, '')}.md`, md, 'text/markdown');
+  toast(`${list.length}장 Markdown으로 내보냈습니다`);
+}
+async function copyResultsText() {
+  const list = S.lib.list || [];
+  if (!list.length) return toast('복사할 항목이 없습니다');
+  const q = (S.lib.q || '').trim();
+  const md = buildMarkdownExport(list, allCats(), {date: Date.now(), title: q ? `스크랩 검색 결과: ${q}` : '스크랩 정리 결과', query: q});
+  try { await navigator.clipboard.writeText(md); toast(`${list.length}장 결과 텍스트를 복사했습니다 — Max에게 붙여넣어 보세요`); }
+  catch { toast('복사에 실패했습니다'); }
 }
 
 /* ================= 갤러리 삭제 목록 ================= */
@@ -944,18 +2221,149 @@ async function openGallery() {
 function renderSettings() {
   $('#s-daily').value = String(settings.daily); $('#s-order').value = settings.order;
   $('#s-snooze').value = String(settings.snooze); $('#s-ocr').checked = settings.ocr;
-  $('#s-cats').innerHTML = S.cats.map((c, i) => `
+  $('#s-cats').innerHTML = S.cats.map((c, i) => {
+    const subs = Array.isArray(c.subs) ? c.subs : [];
+    return `
     <details class="cat"><summary><span class="dot" style="background:${c.color}"></span><span>${c.emoji}</span><b class="grow">${esc(c.name)}</b>
       <span class="small muted">${S.items.filter(x => x.cat === c.id && x.status !== 'trash').length}장 ▾</span></summary>
       <div class="row" style="gap:8px"><div class="field" style="width:70px"><label>이모지</label><input data-ce="emoji" data-i="${i}" value="${esc(c.emoji)}"></div>
       <div class="field grow"><label>이름</label><input data-ce="name" data-i="${i}" value="${esc(c.name)}"></div></div>
       <div class="field"><label>키워드</label><textarea data-ce="kw" data-i="${i}">${esc(c.kw)}</textarea></div>
+      ${subs.length ? `<div class="small muted" style="margin-bottom:4px">세부 분류 키워드</div>${subs.map((s, si) => `<div class="field"><label>${esc(s.name)}</label><textarea data-subkw="${i}:${si}" style="min-height:48px">${esc(s.kw || '')}</textarea></div>`).join('')}` : '<div class="small muted">세부 분류 없음</div>'}
       <button class="btn sm danger" data-cdel="${i}">이 분류 삭제</button>
-    </details>`).join('');
+    </details>`;
+  }).join('');
+  renderLearned();
+  renderAISettings();
   storageInfo();
 }
+function renderLearned() {
+  const rules = S.learnedRules.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  $('#s-learned-count').textContent = rules.length
+    ? `${rules.length}개 규칙 · 스크랩을 직접 고치면 같은 내용의 스크랩에 자동 적용됩니다 (스크랩은 지우지 않음)`
+    : '아직 학습된 규칙이 없습니다. 분류·세부를 직접 고치면 같은 내용의 스크랩에 자동 적용됩니다.';
+  $('#btn-learned-clear').classList.toggle('hidden', !rules.length);
+  $('#s-learned').innerHTML = rules.map(r => {
+    const c = catById(r.toCat);
+    const toks = (r.tokens || []).slice(0, 4).join(', ') || (r.app ? '앱 ' + r.app : ((r.domains || [])[0] || ''));
+    const more = (r.tokens || []).length > 4 ? ` 외 ${(r.tokens || []).length - 4}` : '';
+    return `<div class="learned-item"><div class="grow"><div class="small"><b>${esc(toks)}${esc(more)}</b> → ${c.emoji} ${esc(c.name)}${r.toSub ? ' · ' + esc(r.toSub) : ''}</div>
+      <div class="small muted">${r.count > 1 ? r.count + '번 학습 · ' : ''}${fmtDate(r.updatedAt || r.createdAt || Date.now())}${r.app ? ' · 앱 ' + esc(r.app) : ''}${(r.domains || []).length ? ' · ' + esc(r.domains[0]) : ''}${(r.toTags || []).length ? ' · 태그 ' + esc(r.toTags.join(', ')) : ''}</div></div>
+      <button class="btn sm danger" data-lrdel="${esc(r.id)}">지우기</button></div>`;
+  }).join('');
+}
+function renderAISettings() {
+  const on = $('#s-ai-on'); if (!on) return;
+  on.checked = !!ai.enabled;
+  $('#s-ai-provider').value = ai.provider === 'openai' ? 'openai' : 'gemini';
+  $('#s-ai-key').value = ai.key || '';
+  $('#s-ai-model').value = ai.model || '';
+  $('#s-ai-endpoint').value = ai.endpoint || '';
+  $('#s-ai-endpoint-f').classList.toggle('hidden', ai.provider !== 'openai');
+  const saved = aiStats.saved || 0, calls = aiStats.calls || 0, tokens = aiStats.tokens || 0;
+  $('#s-ai-stats').textContent = `규칙으로 처리(절약) ${saved}장 · AI 호출 ${calls}회 · 사용 토큰 ${tokens.toLocaleString()} · 절약 추정 약 ${estimateSavedTokens(saved).toLocaleString()}토큰`
+    + (aiStats.errors ? ` · 실패 ${aiStats.errors}회` : '') + (aiReady() ? '' : ' · 현재 꺼짐(외부 호출 없음)');
+}
+function readAIForm() {
+  return {
+    enabled: $('#s-ai-on').checked,
+    provider: $('#s-ai-provider').value === 'openai' ? 'openai' : 'gemini',
+    key: $('#s-ai-key').value.trim(),
+    model: $('#s-ai-model').value.trim() || ($('#s-ai-provider').value === 'openai' ? 'gpt-4o-mini' : 'gemini-2.0-flash'),
+    endpoint: $('#s-ai-endpoint').value.trim() || AI_DEFAULTS.endpoint,
+  };
+}
+async function testAIConnection() {
+  const cfg = readAIForm();
+  if (!cfg.key) return toast('API 키를 먼저 입력해 주세요');
+  const prompt = buildClassifyPrompt({it: {text: '선크림 성분 제형 자외선필터', memo: '연결 테스트', app: ''}, cats: allCats(), existingTags: []});
+  const req = buildAIClassifyRequest(cfg, prompt);
+  toast('연결 확인 중…');
+  try {
+    const res = await fetch(req.url, req.init);
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((data && data.error && (data.error.message || data.error)) || ('HTTP ' + res.status));
+    const parsed = parseAIHttpResponse(cfg.provider, data);
+    const out = parseAIResponse(parsed.text, allCats(), []);
+    aiStats.calls++; aiStats.tokens += parsed.tokens || 0; saveAIStats();
+    if (out.ok) toast(`연결 성공 · 테스트 결과: ${catById(out.cat).name}${out.subcat ? ' · ' + out.subcat : ''} (${out.confLevel})`);
+    else toast('연결은 됐지만 응답 해석 실패: ' + (out.error || '응답 형식'));
+  } catch (e) { toast('연결 실패: ' + (e.message || e)); }
+  renderSettings();
+}
+
+/* 다시 분류: 먼저 미리보기 → 체크한 항목만 적용 */
+let reclassPreview = null;
+function openReclassPreview() {
+  const preview = buildReclassifyPreview(S.items, allCats(), S.learnedRules, {aiConfigured: aiReady()});
+  reclassPreview = preview;
+  const rows = preview.changes.map(ch => {
+    const bc = catById(ch.before.cat), ac = catById(ch.after.cat);
+    const lvlCls = ch.after.confLevel === CONF_HIGH ? 'good' : ch.after.confLevel === CONF_MID ? 'mid' : 'low';
+    return `<label class="rc-row" data-rcid="${ch.id}">
+      <input type="checkbox" checked data-rc>
+      <div class="grow">
+        <div class="rc-change"><b>${bc.emoji} ${esc(bc.name)}${ch.before.subcat ? ' · ' + esc(ch.before.subcat) : ''}</b><span class="arr">→</span><b>${ac.emoji} ${esc(ac.name)}${ch.after.subcat ? ' · ' + esc(ch.after.subcat) : ''}</b></div>
+        <div class="small muted" style="margin-top:2px">${esc(ch.label || '')}</div>
+        <div class="small" style="margin-top:3px"><span class="badge ${lvlCls}">${esc(ch.after.confLevel)}</span>${ch.aiEligible && aiReady() ? ' <span class="badge ai">AI 판단</span>' : ''} <span class="muted">${esc(ch.after.reason)}</span></div>
+      </div>
+    </label>`;
+  }).join('');
+  const etcSug = preview.etcSuggestion;
+  const etcText = etcSug ? `<div class="notice">‘기타’에 ${etcSug.count}장이 모입니다${etcSug.tokens.length ? ` — 공통 단어: ${etcSug.tokens.slice(0, 3).map(t => esc(t.token)).join(', ')}` : ''}. 새 분류 후보로 검토해 보세요. (자동으로 만들지 않습니다 — 설정 → 분류 추가)</div>` : '';
+  const aiText = aiReady()
+    ? `AI 보조 켜짐 — 적용할 때 애매한 항목 최대 ${preview.aiEligible}장은 AI가 한 번 더 판단합니다(호출 ${preview.aiEligible}회 예상 · 규칙만으로 ${preview.ruleOnly}장).`
+    : `AI 보조 꺼짐 — 외부 호출 0회, 규칙만으로 처리합니다. (규칙만으로 ${preview.ruleOnly}장 · 약 ${estimateSavedTokens(preview.ruleOnly).toLocaleString()}토큰 절약 추정)`;
+  sheet(`<h3 style="margin-bottom:8px">규칙으로 다시 분류 — 미리보기</h3>
+    <div class="notice info">${esc(aiText)}<br>아직 아무것도 바뀌지 않았습니다. 바뀔 항목을 확인하고 <b>적용하기</b>를 누르면 선택한 항목만 반영됩니다.</div>
+    <div class="stats">
+      <div class="stat"><b>${preview.scanned}</b><span>스캔한 항목</span></div>
+      <div class="stat"><b>${preview.changeCount}</b><span>바뀔 항목</span></div>
+      <div class="stat"><b>${preview.manualSkipped}</b><span>직접 고른 항목 보호</span></div>
+      <div class="stat"><b>${preview.reviewCount}</b><span>분류 확인 필요(낮음)${preview.newReviewCount ? ` · 새로 ${preview.newReviewCount}` : ''}</span></div>
+      <div class="stat"><b>${preview.etcCount}</b><span>기타</span></div>
+      <div class="stat"><b>${preview.unchanged}</b><span>변경 없음${preview.pendingSkipped ? ` · 인식 대기 ${preview.pendingSkipped}` : ''}</span></div>
+    </div>
+    ${etcText}
+    <div class="row wrap" style="gap:8px;margin:10px 0">
+      <button class="btn sm" id="rc-backup">백업 먼저 받기</button>
+      <button class="btn sm primary" id="rc-apply" ${preview.changeCount ? '' : 'disabled'}>적용하기 (${preview.changeCount})</button>
+    </div>
+    ${preview.changeCount ? `<div class="small muted" style="margin-bottom:6px">바꾸지 않을 항목은 체크를 풀어 주세요.</div>
+    <div id="rc-list" style="max-height:48dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 10px">${rows}</div>`
+      : '<div class="muted small" style="padding:16px 0;text-align:center">바뀔 항목이 없습니다.</div>'}
+  `);
+  const applyBtn = $('#rc-apply');
+  const countSel = () => $$('#rc-list input[data-rc]').filter(x => x.checked).length;
+  const syncCount = () => { if (applyBtn) { const n = countSel(); applyBtn.textContent = `적용하기 (${n})`; applyBtn.disabled = !n; } };
+  const rcList = $('#rc-list');
+  if (rcList) rcList.onchange = e => { const cb = e.target.closest('input[data-rc]'); if (cb) { cb.closest('.rc-row').classList.toggle('off', !cb.checked); syncCount(); } };
+  const bk = $('#rc-backup'); if (bk) bk.onclick = async () => { await backup(); };
+  if (applyBtn) applyBtn.onclick = async () => {
+    const ids = new Set($$('#rc-list input[data-rc]').filter(x => x.checked).map(x => x.closest('.rc-row').dataset.rcid));
+    if (!ids.size) return toast('적용할 항목을 선택해 주세요');
+    applyBtn.disabled = true; applyBtn.textContent = '적용 중…';
+    let n = 0, aiDone = 0;
+    const targets = S.items.filter(it => ids.has(it.id) && !it.catManual);
+    for (let i = 0; i < targets.length; i++) {
+      const it = targets[i];
+      const r = classifyItem(it, allCats(), S.learnedRules);
+      applyClassifyResult(it, r);
+      const hasText = !!(it.text || it.memo);
+      const willAI = aiReady() && isAmbiguousResult(r) && hasText;
+      if (hasText && !willAI) aiStats.saved++;
+      if (willAI) { const ok = await aiClassifyItem(it); if (ok) aiDone++; }
+      await saveItem(it); n++;
+      if (n % 5 === 0) applyBtn.textContent = `적용 중… ${n}/${targets.length}`;
+    }
+    saveAIStats();
+    closeSheet(); renderAll();
+    toast(`${n}장 다시 분류` + (aiDone ? ` · AI 판단 ${aiDone}장` : ''));
+  };
+}
+
 async function storageInfo() {
-  let t = `저장된 사진 ${S.items.length}장`;
+  let t = `저장된 사진 ${S.items.length}장 · 학습 규칙 ${S.learnedRules.length}개`;
   try {
     if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); t += ` · 사용 ${(e.usage / 1048576).toFixed(1)}MB`; }
     if (navigator.storage && navigator.storage.persisted) t += (await navigator.storage.persisted()) ? ' · 영구 저장 켜짐' : ' · 영구 저장 꺼짐(홈 화면에 추가 권장)';
@@ -963,36 +2371,39 @@ async function storageInfo() {
   $('#s-storage').textContent = t;
 }
 async function saveCats() { await DB.put('meta', S.cats, 'cats'); }
-async function reclassify() {
-  let n = 0;
-  for (const it of S.items) { if (it.catManual) continue; const before = it.cat; applyClassify(it); if (it.cat !== before) { n++; await saveItem(it); } }
-  toast(`${n}장 분류 변경`); renderAll();
-}
 const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
 async function backup() {
   toast('백업 파일 만드는 중…');
-  const out = {app: 'scraps', v: 1, at: Date.now(), cats: S.cats, settings, items: []};
+  const meta = buildBackupMeta({cats: S.cats, settings, ai, learnedRules: S.learnedRules});
+  const out = {...meta, items: []};
   for (const it of S.items) {
     const b = await DB.get('blobs', it.id);
-    out.items.push({...it, img: b && b.img ? await blobToDataURL(b.img) : null, thumb: b && b.thumb ? await blobToDataURL(b.thumb) : null});
+    out.items.push({...normalizeItem({...it}), img: b && b.img ? await blobToDataURL(b.img) : null, thumb: b && b.thumb ? await blobToDataURL(b.thumb) : null});
   }
   download(`scraps-backup-${fmtDate(Date.now()).replace(/\./g, '')}.json`, JSON.stringify(out), 'application/json');
+  toast('백업 저장 완료 — 학습 규칙·AI 설정(키 제외) 포함');
 }
 async function restore(file) {
   try {
     const data = JSON.parse(await file.text());
-    if (data.app !== 'scraps' || !Array.isArray(data.items)) throw new Error('형식');
+    const parsed = parseBackupData(data);
     const have = new Set(S.items.map(i => i.id)); let n = 0;
     for (const raw of data.items) {
-      if (have.has(raw.id)) continue;
-      const {img, thumb, ...it} = raw;
+      if (!raw || !raw.id || have.has(raw.id)) continue;
+      const {img, thumb, ...rest} = raw;
+      const it = normalizeItem(rest);
       const toB = async d => d ? await (await fetch(d)).blob() : null;
       await DB.put('blobs', {img: await toB(img), thumb: await toB(thumb)}, it.id);
-      await saveItem(it); S.items.push(it); n++;
+      await saveItem(it); S.items.push(it); have.add(it.id); n++;
     }
-    if (Array.isArray(data.cats) && data.cats.length) { S.cats = data.cats; await saveCats(); }
-    toast(`${n}장 복원`); renderAll();
-  } catch (e) { toast('백업 파일을 읽지 못했습니다'); }
+    const next = applyBackupMeta({cats: S.cats, settings, ai, learnedRules: S.learnedRules}, parsed);
+    if (parsed.cats) { S.cats = next.cats; await saveCats(); }
+    Object.assign(settings, next.settings); saveSettings();
+    ai = next.ai; saveAI();
+    S.learnedRules = next.learnedRules; await saveLearned();
+    toast(`${n}장 복원` + (parsed.learnedRules.length ? ` · 학습 규칙 ${parsed.learnedRules.length}개 병합` : '') + (parsed.version === 1 ? ' · v1 백업' : ''));
+    renderAll();
+  } catch (e) { console.warn(e); toast('백업 파일을 읽지 못했습니다'); }
 }
 
 /* ================= 공통 UI ================= */
@@ -1007,8 +2418,18 @@ function go(v) {
   window.scrollTo(0, 0);
 }
 function renderAll() { renderHome(); if (S.view === 'lib') renderLib(); if (S.view === 'set') renderSettings(); if (S.view === 'triage') renderTriage(); }
-function sheet(html) { $('#sheet-body').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on'); }
-function closeSheet() { $('#sheet').classList.remove('on'); $('#sheet-bg').classList.remove('on'); }
+/* 시트·확대 오버레이 뒤로가기 연동(버튼으로 닫을 때 history.back()이 popstate로 되돌아와 또 닫히지 않도록 guard) */
+let sheetHist = false, histIgnore = 0;
+function goBackProgrammatic() { histIgnore++; try { history.back(); } catch { histIgnore = Math.max(0, histIgnore - 1); } }
+function sheet(html) {
+  $('#sheet-body').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on');
+  if (!sheetHist) { try { history.pushState({scrapOverlay: 'sheet'}, ''); sheetHist = true; } catch {} }
+}
+function closeSheet(fromPop) {
+  const was = $('#sheet').classList.contains('on');
+  $('#sheet').classList.remove('on'); $('#sheet-bg').classList.remove('on');
+  if (was && sheetHist) { sheetHist = false; if (!fromPop) goBackProgrammatic(); }
+}
 let toastT;
 function toast(msg, btn, fn) {
   $('#toast-msg').textContent = msg; const b = $('#toast-btn');
@@ -1021,10 +2442,158 @@ function download(name, text, type) {
   a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 
+/* ================= 사진 확대(핀치·더블탭·버튼·뒤로가기) ================= */
+const Z = {scale: 1, tx: 0, ty: 0, min: 1, max: 5, hist: false, pointers: new Map(), pinch: null, pan: null, lastTap: 0, lastTapX: 0, lastTapY: 0, moved: false};
+const zoomOpen = () => $('#zoom').classList.contains('on');
+function zoomClamp() {
+  const img = $('#zoom-img'), stage = $('#zoom-stage');
+  const iw = img.clientWidth || 1, ih = img.clientHeight || 1;
+  const mx = Math.max(0, (iw * Z.scale - stage.clientWidth) / 2);
+  const my = Math.max(0, (ih * Z.scale - stage.clientHeight) / 2);
+  Z.tx = Math.max(-mx, Math.min(mx, Z.tx));
+  Z.ty = Math.max(-my, Math.min(my, Z.ty));
+}
+function zoomApply() {
+  zoomClamp();
+  $('#zoom-img').style.transform = `translate(${Z.tx}px, ${Z.ty}px) scale(${Z.scale})`;
+  $('#zoom-pct').textContent = Math.round(Z.scale * 100) + '%';
+}
+// cx, cy 기준으로 확대/축소(그 지점 아래 이미지가 그대로 유지)
+function zoomSet(scale, cx, cy) {
+  const stage = $('#zoom-stage');
+  const rect = stage.getBoundingClientRect();
+  const ox = rect.left + rect.width / 2, oy = rect.top + rect.height / 2;
+  const px = cx == null ? ox : cx, py = cy == null ? oy : cy;
+  const next = Math.max(Z.min, Math.min(Z.max, scale));
+  const ix = (px - ox - Z.tx) / Z.scale, iy = (py - oy - Z.ty) / Z.scale;
+  Z.scale = next;
+  Z.tx = (px - ox) - ix * Z.scale;
+  Z.ty = (py - oy) - iy * Z.scale;
+  if (Z.scale <= 1.001) { Z.scale = 1; Z.tx = 0; Z.ty = 0; }
+  zoomApply();
+}
+function zoomReset() { Z.scale = 1; Z.tx = 0; Z.ty = 0; zoomApply(); }
+function zoomOpenOverlay(src) {
+  const img = $('#zoom-img');
+  Z.scale = 1; Z.tx = 0; Z.ty = 0; Z.pointers.clear(); Z.pinch = null; Z.pan = null; Z.lastTap = 0; Z.moved = false;
+  img.src = src;
+  $('#zoom').style.background = '';
+  $('#zoom').classList.add('on');
+  zoomApply();
+  if (!Z.hist) { try { history.pushState({scrapOverlay: 'zoom'}, ''); Z.hist = true; } catch {} }
+}
+function zoomClose(fromPop) {
+  if (!zoomOpen()) { if (fromPop) Z.hist = false; return; }
+  $('#zoom').classList.remove('on');
+  Z.pointers.clear(); Z.pinch = null; Z.pan = null;
+  $('#zoom').style.background = '';
+  $('#zoom-img').style.transform = '';
+  if (Z.hist) { Z.hist = false; if (!fromPop) goBackProgrammatic(); }
+}
+// 안드로이드·브라우저 뒤로가기: 확대 → 시트 순서로 닫는다(앱을 벗어나지 않음)
+window.addEventListener('popstate', () => {
+  if (histIgnore > 0) { histIgnore--; return; }
+  if (zoomOpen()) { zoomClose(true); return; }
+  if ($('#sheet').classList.contains('on')) closeSheet(true);
+});
+(() => {
+  const stage = $('#zoom-stage'), img = $('#zoom-img');
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const mid = (a, b) => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2});
+  stage.addEventListener('pointerdown', e => {
+    if (!zoomOpen()) return;
+    try { stage.setPointerCapture(e.pointerId); } catch {}
+    if (Z.pointers.size === 0) Z.downTarget = e.target;
+    Z.pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: Date.now()});
+    Z.moved = false;
+    if (Z.pointers.size === 2) {
+      const [a, b] = [...Z.pointers.values()];
+      Z.pinch = {d0: dist(a, b) || 1, s0: Z.scale, tx0: Z.tx, ty0: Z.ty, m0: mid(a, b)};
+      Z.pan = null;
+    } else if (Z.pointers.size === 1) {
+      const p = [...Z.pointers.values()][0];
+      Z.pan = {x0: p.x, y0: p.y, tx0: Z.tx, ty0: Z.ty, swipe: Z.scale === 1};
+    }
+  });
+  stage.addEventListener('pointermove', e => {
+    const p = Z.pointers.get(e.pointerId); if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (Math.abs(p.x - p.x0) > 6 || Math.abs(p.y - p.y0) > 6) Z.moved = true;
+    if (Z.pointers.size === 2 && Z.pinch) {
+      const [a, b] = [...Z.pointers.values()];
+      const d = dist(a, b) || 1, m = mid(a, b);
+      const nextScale = Math.max(Z.min, Math.min(Z.max, Z.pinch.s0 * d / Z.pinch.d0));
+      Z.scale = nextScale;
+      Z.tx = Z.pinch.tx0 + (m.x - Z.pinch.m0.x);
+      Z.ty = Z.pinch.ty0 + (m.y - Z.pinch.m0.y);
+      if (Z.scale <= 1.001) { Z.scale = 1; Z.tx = 0; Z.ty = 0; }
+      zoomApply();
+    } else if (Z.pointers.size === 1 && Z.pan) {
+      if (Z.scale > 1) {
+        Z.tx = Z.pan.tx0 + (p.x - Z.pan.x0);
+        Z.ty = Z.pan.ty0 + (p.y - Z.pan.y0);
+        zoomApply();
+      } else if (Z.pan.swipe) {
+        const dy = Math.max(0, p.y - Z.pan.y0);
+        img.style.transform = `translate(0, ${dy}px) scale(1)`;
+        $('#zoom').style.background = `rgba(0,0,0,${Math.max(0.35, 1 - dy / 400)})`;
+      }
+    }
+  });
+  const endPointer = e => {
+    const p = Z.pointers.get(e.pointerId); if (!p) return;
+    Z.pointers.delete(e.pointerId);
+    if (Z.pointers.size < 2) Z.pinch = null;
+    if (Z.pointers.size === 1) {
+      const q = [...Z.pointers.values()][0];
+      Z.pan = {x0: q.x, y0: q.y, tx0: Z.tx, ty0: Z.ty, swipe: Z.scale === 1};
+    }
+    if (Z.pointers.size === 0) {
+      const dt = Date.now() - p.t0;
+      $('#zoom').style.background = '';
+      if (Z.pan && Z.pan.swipe && Z.scale === 1 && Z.pan) {
+        const dy = p.y - Z.pan.y0;
+        if (dy > 80) { zoomClose(); return; }
+        img.style.transform = '';
+      }
+      if (!Z.moved && dt < 300) {
+        const now = Date.now();
+        const onBackdrop = Z.downTarget === stage;
+        if (now - Z.lastTap < 320 && Math.hypot(p.x - Z.lastTapX, p.y - Z.lastTapY) < 40) {
+          Z.lastTap = 0;
+          if (Z.scale > 1.01) zoomReset(); else zoomSet(2.5, p.x, p.y);
+        } else {
+          Z.lastTap = now; Z.lastTapX = p.x; Z.lastTapY = p.y;
+          if (onBackdrop && Z.scale === 1) { zoomClose(); return; }
+        }
+      }
+      Z.pan = null;
+    }
+  };
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+  stage.addEventListener('wheel', e => {
+    if (!zoomOpen()) return;
+    e.preventDefault();
+    zoomSet(Z.scale * (e.deltaY < 0 ? 1.15 : 0.87), e.clientX, e.clientY);
+  }, {passive: false});
+  $('#zoom-x').onclick = () => zoomClose();
+  $('#zoom-close').onclick = () => zoomClose();
+  $('#zoom-in').onclick = () => zoomSet(Z.scale * 1.25);
+  $('#zoom-out').onclick = () => zoomSet(Z.scale / 1.25);
+  $('#zoom-fit').onclick = zoomReset;
+})();
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (zoomOpen()) zoomClose();
+  else if ($('#sheet').classList.contains('on')) closeSheet();
+});
+
 /* ================= 이벤트 ================= */
 $$('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 $('#file-in').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
 $('#btn-start').onclick = () => startTriage();
+$('#btn-review').onclick = () => { S.lib.status = 'review'; S.lib.cat = 'all'; S.lib.sub = 'all'; S.lib.tag = 'all'; go('lib'); };
 $('#btn-gallery').onclick = openGallery;
 $('#btn-dup').onclick = async () => {
   const d = dupList(); if (!d.length) return;
@@ -1042,12 +2611,40 @@ $('#t-stage').addEventListener('click', async e => {
   const a = e.target.closest('[data-act]');
   if (a) { const v = a.dataset.act; if (v === 'more') return startTriage(); if (v === 'gallery') return openGallery(); return decide(v); }
   const c = e.target.closest('[data-setcat]');
-  if (c) { const it = S.items.find(i => i.id === S.queue[S.qi]); it.cat = c.dataset.setcat; it.catManual = true; await saveItem(it);
-    $$('#tri-cats .chip').forEach(x => x.classList.toggle('on', x === c)); }
+  if (c) {
+    const it = captureTriageMemo(); if (!it) return;
+    await saveItem(it);
+    await setItemCategory(it, c.dataset.setcat);
+    renderTriage(); renderHome();
+    toast(`${catById(it.cat).name}${it.subcat ? ' · ' + it.subcat : ''}으로 바꿈 — 이 기준을 기억합니다`);
+    return;
+  }
+  const s = e.target.closest('[data-setsub]');
+  if (s) {
+    const it = captureTriageMemo(); if (!it) return;
+    await saveItem(it);
+    await setItemCategory(it, it.cat, s.dataset.setsub);
+    renderTriage(); renderHome();
+    toast(`세부 분류 ‘${s.dataset.setsub}’ — 이 기준을 기억합니다`);
+    return;
+  }
+  const t = e.target.closest('[data-addtag]');
+  if (t) {
+    const it = S.items.find(i => i.id === S.queue[S.qi]); if (!it) return;
+    const inp = $('#tri-tags');
+    const cur = inp ? inp.value : (it.tags || []).join(', ');
+    await setItemTags(it, [...String(cur).split(','), t.dataset.addtag]);
+    if (inp) inp.value = (it.tags || []).join(', ');
+    t.remove();
+    renderHome();
+    toast(`태그 ‘${t.dataset.addtag}’ 추가`);
+  }
 });
 document.addEventListener('click', async e => {
   const z = e.target.closest('[data-zoom]');
-  if (z) { $('#zoom-img').src = await thumbURL(z.dataset.zoom, 'img'); $('#zoom').classList.add('on'); $('#zoom').scrollTop = 0; }
+  if (!z) return;
+  const url = await thumbURL(z.dataset.zoom, 'img');
+  if (url) zoomOpenOverlay(url);
 });
 document.addEventListener('click', e => {
   const r = e.target.closest('[data-reocr]'); if (!r) return;
@@ -1058,12 +2655,27 @@ document.addEventListener('click', e => {
 // 이 브라우저가 못 보여주는 이미지(HEIC 등)는 대체 그림으로
 const PH_IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#232838"/><text x="150" y="190" fill="#848ca3" font-size="20" text-anchor="middle" font-family="sans-serif">미리보기 없음</text><text x="150" y="222" fill="#848ca3" font-size="15" text-anchor="middle" font-family="sans-serif">원본은 보관됨</text></svg>');
 document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.getAttribute('src') && !t.dataset.ph) { t.dataset.ph = '1'; t.src = PH_IMG; } }, true);
-$('#zoom-x').onclick = () => $('#zoom').classList.remove('on');
-$('#sheet-bg').onclick = closeSheet;
-$('#l-seg').onclick = e => { const b = e.target.closest('button'); if (b) { S.lib.status = b.dataset.s; S.lib.cat = 'all'; renderLib(); } };
-$('#l-cats').onclick = e => { const b = e.target.closest('[data-lcat]'); if (b) { S.lib.cat = b.dataset.lcat; renderLib(); } };
+$('#sheet-bg').onclick = () => closeSheet();
+$('#l-seg').onclick = e => { const b = e.target.closest('button'); if (b) { S.lib.status = b.dataset.s; S.lib.cat = 'all'; S.lib.sub = 'all'; S.lib.tag = 'all'; renderLib(); } };
+$('#l-cats').onclick = e => { const b = e.target.closest('[data-lcat]'); if (b) { S.lib.cat = b.dataset.lcat; S.lib.sub = 'all'; S.lib.tag = 'all'; renderLib(); } };
+$('#l-subs').onclick = e => { const b = e.target.closest('[data-lsub]'); if (b) { S.lib.sub = b.dataset.lsub; S.lib.tag = 'all'; renderLib(); } };
+$('#l-tags').onclick = e => { const b = e.target.closest('[data-ltag]'); if (b) { S.lib.tag = b.dataset.ltag; renderLib(); } };
+$('#l-mode').onclick = e => { const b = e.target.closest('button'); if (b) { S.lib.mode = b.dataset.m; lsSet('libMode', S.lib.mode); renderLib(); } };
 $('#l-search').oninput = e => { S.lib.q = e.target.value; renderLib(); };
 $('#l-grid').onclick = e => { const t = e.target.closest('[data-open]'); if (t) openDetail(t.dataset.open); };
+$('#l-text').onclick = async e => {
+  const cp = e.target.closest('[data-copytext]');
+  if (cp) { e.stopPropagation(); const it = S.items.find(i => i.id === cp.dataset.copytext); if (it) copyText(it.text || ''); return; }
+  const ex = e.target.closest('[data-expand]');
+  if (ex) {
+    const box = $(`[data-ttext="${ex.dataset.expand}"]`);
+    if (box) { const open = box.classList.toggle('expanded'); ex.textContent = open ? '접기' : '펼치기'; }
+    return;
+  }
+  const op = e.target.closest('[data-open]');
+  if (op) openDetail(op.dataset.open);
+};
+$('#btn-copy-results').onclick = copyResultsText;
 $('#btn-export-md').onclick = exportMarkdown;
 $('#s-daily').onchange = e => { settings.daily = +e.target.value; saveSettings(); renderHome(); };
 $('#s-order').onchange = e => { settings.order = e.target.value; saveSettings(); };
@@ -1074,6 +2686,12 @@ $('#s-ocr').onchange = async e => {
   if (settings.ocr) runOCR(); renderHome();
 };
 $('#s-cats').addEventListener('change', async e => {
+  const sk = e.target.closest('[data-subkw]');
+  if (sk) {
+    const [ci, si] = sk.dataset.subkw.split(':').map(Number);
+    if (S.cats[ci] && Array.isArray(S.cats[ci].subs) && S.cats[ci].subs[si]) { S.cats[ci].subs[si].kw = sk.value.trim(); await saveCats(); }
+    return;
+  }
   const f = e.target.closest('[data-ce]'); if (!f) return;
   S.cats[+f.dataset.i][f.dataset.ce] = f.value.trim(); await saveCats(); renderHome();
 });
@@ -1087,12 +2705,39 @@ $('#s-cats').addEventListener('click', async e => {
 $('#btn-add-cat').onclick = async () => {
   const name = prompt('새 분류 이름 (예: 고객사 A)'); if (!name) return;
   const palette = ['#6ea8ff', '#a78bfa', '#4fd1a1', '#f472b6', '#facc15', '#fb923c', '#22d3ee'];
-  S.cats.push({id: 'c' + uid(), name: name.trim(), emoji: '📌', color: palette[S.cats.length % palette.length], kw: ''});
+  S.cats.push({id: 'c' + uid(), name: name.trim(), emoji: '📌', color: palette[S.cats.length % palette.length], kw: '', subs: []});
   await saveCats(); renderSettings();
   const last = $$('details.cat'); if (last.length) last[last.length - 1].open = true;
 };
-$('#btn-reclass').onclick = reclassify;
+$('#btn-reclass').onclick = openReclassPreview;
 $('#btn-backup').onclick = backup;
+// 학습 규칙: 개별 지우기 / 모두 지우기 (스크랩·분류는 절대 건드리지 않음)
+$('#s-learned').onclick = async e => {
+  const b = e.target.closest('[data-lrdel]'); if (!b) return;
+  const id = b.dataset.lrdel;
+  S.learnedRules = S.learnedRules.filter(r => r.id !== id);
+  await saveLearned(); renderLearned(); storageInfo();
+  toast('학습 규칙 1개를 지웠습니다 (스크랩은 그대로)');
+};
+$('#btn-learned-clear').onclick = async () => {
+  if (!S.learnedRules.length) return;
+  if (!confirm(`학습한 수정 규칙 ${S.learnedRules.length}개를 모두 지울까요?\n스크랩과 지금 분류는 그대로 남습니다.`)) return;
+  S.learnedRules = []; await saveLearned(); renderLearned(); storageInfo();
+  toast('학습 규칙만 모두 지웠습니다 — 스크랩은 그대로');
+};
+// AI 설정 폼
+$('#s-ai-provider').onchange = e => {
+  const p = e.target.value;
+  $('#s-ai-endpoint-f').classList.toggle('hidden', p !== 'openai');
+  const m = $('#s-ai-model');
+  if (m.value === 'gemini-2.0-flash' || m.value === 'gpt-4o-mini' || !m.value) m.value = p === 'openai' ? 'gpt-4o-mini' : 'gemini-2.0-flash';
+};
+$('#btn-ai-save').onclick = () => {
+  ai = Object.assign({}, ai, readAIForm()); saveAI();
+  renderAISettings();
+  toast(aiReady() ? 'AI 보조 설정 저장 — 애매한 항목만 글자로 호출합니다' : 'AI 보조 설정 저장 — 꺼짐(외부 호출 없음)');
+};
+$('#btn-ai-test').onclick = testAIConnection;
 $('#restore-in').onchange = e => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ''; };
 $('#btn-purge').onclick = async () => {
   const t = S.items.filter(i => i.status === 'trash'); if (!t.length) return toast('삭제함이 비어 있습니다');
@@ -1101,10 +2746,12 @@ $('#btn-purge').onclick = async () => {
   await wipe(t); toast(`${t.length}장 비움`);
 };
 $('#btn-reset').onclick = async () => {
-  if (!confirm('모든 사진·분류·설정을 지웁니다. 계속할까요?')) return;
+  if (!confirm('모든 사진·분류·설정·학습 규칙을 지웁니다. 계속할까요?')) return;
   await DB.clear('items'); await DB.clear('blobs'); await DB.clear('meta');
   S.urlCache.forEach(u => URL.revokeObjectURL(u)); S.urlCache.clear();
-  S.items = []; S.cats = DEFAULT_CATS.map(c => ({...c})); renderAll(); toast('초기화했습니다');
+  S.items = []; S.learnedRules = [];
+  S.cats = DEFAULT_CATS.map(c => ({...c, subs: c.subs.map(s => ({...s}))}));
+  renderAll(); toast('초기화했습니다');
 };
 // 공유 등으로 파일을 화면에 끌어다 놓기 (데스크톱)
 document.addEventListener('dragover', e => e.preventDefault());
@@ -1114,8 +2761,16 @@ document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.
 (async () => {
   try { await DB.open(); } catch { toast('이 브라우저에서는 저장소를 열 수 없습니다(비공개 모드?)'); return; }
   S.items = await DB.all('items') || [];
-  const cats = await DB.get('meta', 'cats');
-  S.cats = Array.isArray(cats) && cats.length ? cats : DEFAULT_CATS.map(c => ({...c}));
+  // v1 항목: 새 필드 기본값만 채워 넣는다(기존 cat id·텍스트·상태·사진은 그대로)
+  S.items.forEach(it => normalizeItem(it));
+  // v1 분류표: 이름·키워드·세부 분류를 새 표로 올린다(사용자 수정은 보존)
+  const storedCats = await DB.get('meta', 'cats');
+  const mig = migrateCats(storedCats);
+  S.cats = mig.cats;
+  if (mig.changed) { try { await DB.put('meta', S.cats, 'cats'); } catch {} }
+  // 학습한 수정 규칙
+  const lr = await DB.get('meta', 'learnedRules');
+  S.learnedRules = Array.isArray(lr) ? lr.filter(r => r && r.toCat) : [];
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
   // 지난번 중단된 글자 인식 이어서
   await verifyDups();

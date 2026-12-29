@@ -1,0 +1,57 @@
+/* E-ink 우선: 흑백, 굵은 선, 움직임 없음 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;animation:none!important;transition:none!important}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#fff;color:#000}
+body{font-family:system-ui,-apple-system,"Noto Sans KR","Noto Sans CJK KR",sans-serif;font-size:18px;line-height:1.5;overflow:hidden}
+button,select,input{font:inherit;color:#000;background:#fff;border:2px solid #000;border-radius:4px;min-height:48px;padding:6px 14px}
+button{cursor:pointer}
+button[aria-pressed=true],button.on{background:#000;color:#fff}
+button:disabled{border-color:#999;color:#767676}
+a{color:#000}
+:focus-visible{outline:3px solid #000;outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:0 auto}
+.boot{padding:40px;text-align:center}
+header{display:flex;align-items:center;padding:10px 16px;border-bottom:2px solid #000;flex:none}
+header h1{font-size:22px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{margin-left:8px;flex:none}
+header .back{margin:0 12px 0 0}
+main{flex:1;min-height:0;overflow-y:auto;padding:14px 16px}
+nav{display:flex;border-top:2px solid #000;flex:none}
+nav a{flex:1;text-align:center;padding:14px 2px;text-decoration:none;font-size:17px;border-right:1px solid #000}
+nav a:last-child{border:0}
+nav a[aria-current]{background:#000;color:#fff;font-weight:700}
+h2{font-size:19px;margin:18px 0 8px}h2:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;margin:0 -4px 8px;align-items:center}.row>*{margin:4px}
+.item{display:flex;width:100%;text-align:left;border:0;border-bottom:1px solid #000;border-radius:0;padding:11px 2px;text-decoration:none;align-items:center;min-height:68px;background:#fff}
+.item .g{flex:1;min-width:0}.item b{display:block;font-size:19px;line-height:1.35}
+.item small,.note{font-size:15px;color:#222}
+.item .r{flex:none;margin-left:12px;font-size:15px;text-align:right}
+.tag{display:inline-block;border:1px solid #000;padding:0 6px;font-size:14px;margin-right:5px;border-radius:3px}
+.tag.b{background:#000;color:#fff}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.pager button{min-width:110px}
+label.f{display:block;margin:0 0 14px;font-weight:700}label.f select{display:block;width:100%;margin-top:4px;font-weight:400}
+/* 읽기 화면 */
+.read{flex:1;min-height:0;overflow:hidden;padding:0;position:relative}
+.story{height:100%;overflow-y:auto;padding:12px 22px;display:flex;flex-direction:column}
+.story img{display:block;max-width:100%;max-height:46vh;margin:0 auto 14px;object-fit:contain;min-height:0;flex:0 1 auto}
+.txt{font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",Georgia,serif;font-size:var(--fs);line-height:1.65;white-space:pre-line;margin:0;overflow-wrap:break-word}
+.tr{font-size:calc(var(--fs)*.78);line-height:1.6;white-space:pre-line;border-top:1px solid #000;margin:14px 0 0;padding-top:12px}
+.story .cover{font-weight:700;font-size:calc(var(--fs)*1.25);line-height:1.35}
+.mask{width:100%;min-height:64px;margin-top:14px;border-style:dashed}
+.credit{font-size:15px;line-height:1.5;margin-top:14px}
+.flow{position:absolute;left:22px;right:22px;top:14px;bottom:10px;overflow:hidden}
+.cols{height:100%;column-fill:auto;-webkit-column-fill:auto}
+.cols p{margin:0 0 .75em;orphans:2;widows:2}
+.cols h2{font-size:1.2em;margin:0 0 1em;line-height:1.35}
+.bar{flex:none;border-top:2px solid #000;padding:6px 10px}
+.bar .line{display:flex;align-items:center}.bar .line>*{margin:3px;flex:1;padding:6px 4px;white-space:nowrap}
+.bar .big{flex:1.5}.bar .pos{text-align:center;font-size:16px;min-height:0}
+.msg{font-size:15px;margin:2px 4px;text-align:center}.msg:empty{display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:4px solid #000;padding:14px 18px;max-height:75%;overflow-y:auto;z-index:5}
+#sheet .in{max-width:864px;margin:0 auto}
+#sheet h3{font-size:26px;margin:0 0 6px;font-family:Georgia,"Noto Serif KR",serif}#sheet p{margin:0 0 8px}
+#sheet .row a{border:2px solid #000;border-radius:4px;padding:9px 14px;text-decoration:none}
+.card{border:2px solid #000;padding:26px 18px;text-align:center;margin:10px 0}.card b{font-size:32px;display:block;margin-bottom:10px}
+@media (max-width:420px){.bar .line>*{font-size:15px;margin:2px}nav a{font-size:15px}header{padding:8px 12px}.story{padding:10px 16px}.flow{left:16px;right:16px}}
+@media (orientation:landscape) and (min-width:700px){.story.pic{display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto 1fr;column-gap:24px;align-items:start}.story.pic img{max-height:100%;grid-row:1/3}}

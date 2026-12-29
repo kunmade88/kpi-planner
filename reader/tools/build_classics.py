@@ -44,6 +44,8 @@ for bid, d, title, ko, by, lv in BOOKS:
         b = p.b
         while b and (b[0] == t or re.fullmatch(r'[IVXLC]+|Epilogue|Introduction', b[0])): b = b[1:]
         ch.append(dict(t=t, p=b))
+    if bid == 'time-machine':  # LibriVox 녹음은 12장에 에필로그까지 이어 읽는다
+        ep = ch.pop(); ch[-1]['p'] += ['Epilogue'] + ep['p']
     json.dump(dict(ch=ch), open(f'{out}/classics/{bid}.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     w = sum(len(q.split()) for c in ch for q in c['p'])
     index.append(dict(id=bid, l='en', src='Standard Ebooks (CC0)', t=title, ko=ko, by=by, lv=lv, ch=[c['t'] for c in ch], w=w))

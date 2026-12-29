@@ -11,3 +11,4 @@
 
 ## 데이터 다시 만들기
 `tools/build_stories.py`, `tools/build_classics.py` 상단 설명 참고.
+`build_stories.py` → `check_audio.py`(없는 음성 표시), `build_classics.py` → `link_librivox.py`(낭독 연결) 순서로 실행한다. 고전 낭독은 LibriVox(퍼블릭 도메인)를 archive.org에서 재생한다.

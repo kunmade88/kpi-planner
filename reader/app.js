@@ -295,7 +295,7 @@ function openClassic(id) {
       time: function () { if (au.dataset.u !== track() || au.paused) return; pos.s = au.currentTime; if (Date.now() - last > 5000) { last = Date.now(); put(); } },
       skip: function (d) { if (au.dataset.u === track()) au.currentTime = Math.max(0, au.currentTime + d); },
       ended: function () { pos.s = 0; put(); },
-      toc: function () { sheet.innerHTML = '<div class="in"><h3>차례</h3>' + ch.map(function (c, k) { return '<button class="item" data-a="chap" data-n="' + k + '"><span class="g">' + esc(c.t) + '</span>' + (k === pos.c ? '<span class="r">읽는 중</span>' : '') + '</button>'; }).join('') + '<p class="note">본문 출처: ' + esc(m.src) + (m.au ? ' · 낭독: LibriVox' : '') + '</p>' + '<div class="row"><button data-a="close">닫기</button></div></div>'; sheet.hidden = false; },
+      toc: function () { sheet.innerHTML = '<div class="in"><h3>차례</h3>' + ch.map(function (c, k) { return '<button class="item" data-a="chap" data-n="' + k + '"><span class="g">' + esc(c.t) + '</span>' + (k === pos.c ? '<span class="r">읽는 중</span>' : '') + '</button>'; }).join('') + '<p class="note">본문 출처: ' + esc(m.src) + (m.au ? ' · 낭독: ' + esc(m.rd) + ' (LibriVox, 퍼블릭 도메인)' : '') + '</p>' + '<div class="row"><button data-a="close">닫기</button></div></div>'; sheet.hidden = false; },
       chap: function (k) { stop(); pos.c = k; pos.q = pos.o = pos.s = 0; draw(); put(); }
     };
     draw(); put();

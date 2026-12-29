@@ -1,5 +1,5 @@
 // 스크랩 정리함 서비스워커: 홈 화면 설치(앱 아이콘) + 오프라인 실행용
-const CACHE = 'scraps-v3';
+const CACHE = 'scraps-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

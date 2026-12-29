@@ -1,5 +1,5 @@
 // 소리책 서비스워커: 앱·글 데이터는 네트워크 우선, 그림은 본 것만 캐시. 음성은 통과(스트리밍).
-const CACHE = 'reader-v1', IMG = 'reader-img-v1';
+const CACHE = 'reader-v2', IMG = 'reader-img-v1';
 const SHELL = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon-192.png', './data/index.json', './data/classics/index.json', './data/sources.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

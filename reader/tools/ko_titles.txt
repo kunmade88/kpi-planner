@@ -1,0 +1,144 @@
+Anne of Green Gables|빨간 머리 앤
+Anne of Avonlea|에이번리의 앤
+Anne of the Island|레드먼드의 앤
+The Secret Garden|비밀의 화원
+A Little Princess|소공녀
+Little Lord Fauntleroy|소공자
+Winnie-the-Pooh|곰돌이 푸
+The House at Pooh Corner|푸 모퉁이에 있는 집
+The Wind in the Willows|버드나무에 부는 바람
+Peter and Wendy|피터 팬
+Through the Looking-Glass|거울 나라의 앨리스
+The Jungle Book|정글북
+Just So Stories|바로 그런 이야기들
+Black Beauty|블랙 뷰티
+Treasure Island|보물섬
+The Railway Children|기찻길의 아이들
+The Story of Doctor Dolittle|둘리틀 박사 이야기
+The Voyages of Doctor Dolittle|둘리틀 박사의 바다 여행
+Little Women|작은 아씨들
+Pollyanna|폴리애나
+Heidi|하이디
+The Call of the Wild|야성의 부름
+White Fang|화이트 팽
+A Christmas Carol|크리스마스 캐럴
+The Marvelous Land of Oz|오즈의 환상 나라
+Ozma of Oz|오즈의 오즈마 공주
+The Adventures of Tom Sawyer|톰 소여의 모험
+The Adventures of Huckleberry Finn|허클베리 핀의 모험
+The Prince and the Pauper|왕자와 거지
+The Hound of the Baskervilles|바스커빌 가문의 개
+A Study in Scarlet|주홍색 연구
+The Sign of the Four|네 사람의 서명
+The Valley of Fear|공포의 계곡
+The Memoirs of Sherlock Holmes|셜록 홈즈의 회상록
+The Return of Sherlock Holmes|셜록 홈즈의 귀환
+His Last Bow|셜록 홈즈의 마지막 인사
+The Lost World|잃어버린 세계
+The Innocence of Father Brown|브라운 신부의 순진
+The Man Who Was Thursday|목요일이었던 남자
+The Thirty-Nine Steps|39계단
+The Red House Mystery|빨강집의 수수께끼
+Arsène Lupin Versus Herlock Sholmes|뤼팽 대 홈즈
+The Hollow Needle|기암성
+813|813의 비밀
+The Phantom of the Opera|오페라의 유령
+The Maltese Falcon|몰타의 매
+The Moonstone|월장석
+The Woman in White|흰옷을 입은 여인
+The Invisible Man|투명인간
+The War of the Worlds|우주 전쟁
+The Island of Doctor Moreau|모로 박사의 섬
+The First Men in the Moon|달의 첫 방문자
+Frankenstein|프랑켄슈타인
+Dracula|드라큘라
+The Strange Case of Dr. Jekyll and Mr. Hyde|지킬 박사와 하이드 씨
+The Picture of Dorian Gray|도리언 그레이의 초상
+The Turn of the Screw|나사의 회전
+Pride and Prejudice|오만과 편견
+Sense and Sensibility|이성과 감성
+Emma|에마
+Persuasion|설득
+Mansfield Park|맨스필드 파크
+Northanger Abbey|노생거 사원
+Jane Eyre|제인 에어
+Wuthering Heights|폭풍의 언덕
+Great Expectations|위대한 유산
+Oliver Twist|올리버 트위스트
+David Copperfield|데이비드 코퍼필드
+A Tale of Two Cities|두 도시 이야기
+The Scarlet Letter|주홍 글자
+Moby Dick|모비 딕
+The Old Man and the Sea|노인과 바다
+The Sun Also Rises|태양은 다시 떠오른다
+A Farewell to Arms|무기여 잘 있거라
+This Side of Paradise|낙원의 이편
+The Beautiful and Damned|아름답고 저주받은 사람들
+The Age of Innocence|순수의 시대
+Ethan Frome|이선 프롬
+Main Street|메인 스트리트
+Babbitt|배빗
+The Red Badge of Courage|붉은 무공훈장
+Heart of Darkness|어둠의 심연
+Lord Jim|로드 짐
+Mrs. Dalloway|댈러웨이 부인
+To the Lighthouse|등대로
+A Room of One’s Own|자기만의 방
+Dubliners|더블린 사람들
+A Portrait of the Artist as a Young Man|젊은 예술가의 초상
+Ulysses|율리시스
+A Passage to India|인도로 가는 길
+A Room with a View|전망 좋은 방
+Howards End|하워즈 엔드
+Tess of the d’Urbervilles|테스
+Around the World in Eighty Days|80일간의 세계 일주
+Twenty Thousand Leagues Under the Seas|해저 2만리
+Journey to the Center of the Earth|지구 속 여행
+The Mysterious Island|신비의 섬
+The Count of Monte Cristo|몬테크리스토 백작
+The Three Musketeers|삼총사
+Les Misérables|레 미제라블
+Madame Bovary|보바리 부인
+Crime and Punishment|죄와 벌
+The Brothers Karamazov|카라마조프 가의 형제들
+The Idiot|백치
+Notes from Underground|지하 생활자의 수기
+War and Peace|전쟁과 평화
+Anna Karenina|안나 카레니나
+The Death of Ivan Ilyich|이반 일리치의 죽음
+Dead Souls|죽은 혼
+Fathers and Children|아버지와 아들
+Don Quixote|돈키호테
+Robinson Crusoe|로빈슨 크루소
+Gulliver’s Travels|걸리버 여행기
+Walden|월든
+Meditations|명상록
+The Republic|국가
+The Prince|군주론
+The Art of War|손자병법
+Tao Te Ching|도덕경
+The Prophet|예언자
+The Wealth of Nations|국부론
+The Autobiography of Benjamin Franklin|벤저민 프랭클린 자서전
+As a Man Thinketh|생각하는 대로
+Thus Spake Zarathustra|차라투스트라는 이렇게 말했다
+Beyond Good and Evil|선악의 저편
+The Scarlet Pimpernel|스칼렛 핌퍼넬
+Ivanhoe|아이반호
+The Last of the Mohicans|모히칸족의 최후
+Tarzan of the Apes|유인원 타잔
+The Enchanted April|4월의 유혹
+Of Human Bondage|인간의 굴레
+The Moon and Sixpence|달과 6펜스
+Three Men in a Boat|보트 위의 세 남자
+Vanity Fair|허영의 시장
+Middlemarch|미들마치
+Silas Marner|사일러스 마너
+The Age of Reason|이성의 시대
+Common Sense|상식
+Candide|캉디드
+The Decameron|데카메론
+The Odyssey|오디세이아
+The Iliad|일리아스
+The Divine Comedy|신곡
+Animal Farm|동물농장

@@ -61,3 +61,8 @@ label.f{display:block;margin:0 0 14px;font-weight:700}label.f select{display:blo
 .pick [data-i]{padding:5px 0;border-bottom:1px solid #777}.pick .sel{background:#000;color:#fff;border-color:#000}
 .mean{min-height:52px;margin:0 0 6px}.mean strong{display:block;font-size:20px;line-height:1.45}.mean small{font-size:14px;color:#222}
 .item b.sent,.card b.sent{font-size:18px;line-height:1.5}.item small.ctx{display:block}.item .g>small{display:block}.item .g>.tag+small{display:inline}
+.cols p.pon{background:#e4e4e4;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.subs{border-bottom:1px solid #000;padding-bottom:6px}.subs button{font-size:16px;padding:6px 10px;min-height:44px}
+.find input{flex:1;min-width:0}.row select{max-width:100%;padding:6px 8px;min-height:44px;font-size:16px}
+.big1{font-size:23px;font-weight:700;line-height:1.35;margin:0 0 8px}
+a.btn{border:2px solid #000;border-radius:4px;padding:9px 12px;text-decoration:none;margin-left:6px;flex:none}

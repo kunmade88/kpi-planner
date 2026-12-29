@@ -17,3 +17,10 @@
 - 데이터의 `q`는 문장 길이, `y`(고전)와 `q[쪽][1]`(동화)은 문장 시작 시각(초). `tools/align.py`가 합성 음성과 낭독을 비교해 계산하고 `tools/bake_sync.py`가 담는다. 시각이 없으면 앱이 글자 수로 어림한다.
 - `data/dict/<언어>.json`: 책에 나오는 단어의 한국어 뜻. 영어·한국어 위키낱말사전을 [kaikki.org](https://kaikki.org) 추출본으로 가공했다. **CC BY-SA 4.0**(같은 조건으로 공유). `extract_wiktionary.py` → `vocab.js` → `build_dict.py`.
 - 문장 번역은 사용자가 누를 때만 선택한 글을 [MyMemory](https://mymemory.translated.net)로 보낸다. 하루 무료 한도가 있다.
+
+## 바깥 자료 (책 탭)
+- **영어 원서**: `data/se/`에는 목록과 차례만 있고, 본문은 읽을 때 Standard Ebooks(CC0)의 GitHub 저장소에서 받는다. 저자와 번역자가 모두 1962년 이전에 사망한 것이 확인된 책만 싣는다. 낭독은 장 수와 장별 길이가 맞는 LibriVox 녹음만 연결했다. 읽는 자리는 글자 수로 어림해 문단 단위로 표시하고, "방금 들은 문장이 여기"로 맞출 수 있다.
+- **오디오북**: `data/lv/`는 LibriVox 목록, 파일 정보는 archive.org에서 받는다.
+- **구텐베르크**: `data/pg/`는 영어 외 언어 목록이며 보기와 EPUB은 사이트로 연결한다.
+- **쉬운 위키**: Simple English Wikipedia API (CC BY-SA 4.0).
+- `data/dict/en-more.json`: 원서용 추가 사전. 다시 만들기: `tools/build_catalog.py`, `tools/build_dict.py`. 한국어 제목은 `tools/ko_titles.txt`.

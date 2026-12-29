@@ -440,7 +440,7 @@ function openWiki(title) { return remote(WAPI + '&prop=extracts&explaintext=1&ex
 /* 오디오북만 듣기 */
 function openListen(id) { return remote('https://archive.org/metadata/' + encodeURIComponent(id)).then(function (j) {
   var all = (j.files || []).filter(function (f) { return /\.mp3$/i.test(f.name); }), f = all.filter(function (x) { return /_64kb\.mp3$/i.test(x.name); }); if (!f.length) f = all.filter(function (x) { return x.source === 'original'; }); if (!f.length) f = all;
-  if (!f.length) throw Error('empty');
+  if (!f.length) { frame('classics', '오디오북', '<p>이 녹음은 보관소에서 내려가 들을 수 없습니다.</p><div class="row"><button data-a="go" data-h="audio">다른 오디오북 찾기</button></div>'); return; }
   f.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
   var md = j.metadata || {}, one = function (x) { return Array.isArray(x) ? x.join(', ') : x || ''; }, t = one(md.title).replace(/\s*\(?librivox.*$/i, '') || id, key = 'l:' + id, pos = P[key] || {c: 0, s: 0}, last = 0;
   var lg = one(md.language).slice(0, 3).toLowerCase(), l = {eng:'en', ger:'de', deu:'de', fre:'fr', fra:'fr', spa:'es', ita:'it', jpn:'ja', por:'pt', dut:'nl', nld:'nl', rus:'ru', chi:'zh', zho:'zh', kor:'ko'}[lg] || 'en';

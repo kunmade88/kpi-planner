@@ -12,3 +12,8 @@
 ## 데이터 다시 만들기
 `tools/build_stories.py`, `tools/build_classics.py` 상단 설명 참고.
 `build_stories.py` → `check_audio.py`(없는 음성 표시), `build_classics.py` → `link_librivox.py`(낭독 연결) 순서로 실행한다. 고전 낭독은 LibriVox(퍼블릭 도메인)를 archive.org에서 재생한다.
+
+## 따라 읽기와 사전
+- 데이터의 `q`는 문장 길이, `y`(고전)와 `q[쪽][1]`(동화)은 문장 시작 시각(초). `tools/align.py`가 합성 음성과 낭독을 비교해 계산하고 `tools/bake_sync.py`가 담는다. 시각이 없으면 앱이 글자 수로 어림한다.
+- `data/dict/<언어>.json`: 책에 나오는 단어의 한국어 뜻. 영어·한국어 위키낱말사전을 [kaikki.org](https://kaikki.org) 추출본으로 가공했다. **CC BY-SA 4.0**(같은 조건으로 공유). `extract_wiktionary.py` → `vocab.js` → `build_dict.py`.
+- 문장 번역은 사용자가 누를 때만 선택한 글을 [MyMemory](https://mymemory.translated.net)로 보낸다. 하루 무료 한도가 있다.
